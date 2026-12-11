@@ -22,10 +22,10 @@ sources:
     resource: repo://libs/partners/anthropic/langchain_anthropic/middleware/pause_turn.py
   - id: openwiki-source-c62e502917422540257fa9b7
     resource: repo://libs/partners/anthropic/langchain_anthropic/middleware/prompt_caching.py
-generated: { by: "openwiki/0.5.0", at: "2026-12-07T08:19:44.984Z" }
+generated: { by: "openwiki/0.5.0", at: "2026-12-11T08:19:22.346Z" }
 verified:
   - by: openwiki/0.5.0
-    at: 2026-12-07T08:19:44.984Z
+    at: 2026-12-11T08:19:22.346Z
 ---
 
 # Middleware: Intercepting and Modifying Execution
@@ -179,7 +179,7 @@ Runs once when the agent execution completes (no more tools or end condition met
 **Signature:**
 ```python
 def after_agent(self, state: StateT, runtime: Runtime[ContextT]) -> dict[str, Any] | None
-async def after_agent(self, state: StateT, runtime: Runtime[ContextT]) -> dict[str, Any] | None
+async def aafter_agent(self, state: StateT, runtime: Runtime[ContextT]) -> dict[str, Any] | None
 ```
 
 **Use cases:**
@@ -702,308 +702,74 @@ Throttle model calls or tool invocations:
 
 ```python
 import time
-from langchain.agents.middleware import wrap_model_call
 
-class RateLimitMiddleware(AgentMiddleware):
-    def __init__(self, calls_per_second: float = 1.0):
-        self.min_interval = 1.0 / calls_per_second
-        self.last_call = 0
+@wrap_model_call
+def rate_limit_model(request, handler):
+    # Ensure minimum 0.5s between model calls
+    if hasattr(rate_limit_model, "last_call"):
+        elapsed = time.time() - rate_limit_model.last_call
+        if elapsed < 0.5:
+            time.sleep(0.5 - elapsed)
     
-    def wrap_model_call(self, request, handler):
-        elapsed = time.time() - self.last_call
-        if elapsed < self.min_interval:
-            time.sleep(self.min_interval - elapsed)
-        
-        self.last_call = time.time()
-        return handler(request)
+    rate_limit_model.last_call = time.time()
+    return handler(request)
 ```
 
-## Built-In Middleware
+## Built-in Production Middleware
 
 LangChain provides production-ready middleware for common needs:
 
-### Model and Tool Execution Control
-
-- **`ModelRetryMiddleware`**: Automatic retry with exponential backoff for model calls.
-- **`ToolRetryMiddleware`**: Automatic retry for failed tool executions.
-- **`ModelCallLimitMiddleware`**: Enforce maximum model calls per agent run.
-- **`ToolCallLimitMiddleware`**: Enforce maximum tool calls per agent run.
-- **`ModelFallbackMiddleware`**: Fallback to alternative models on primary model failure.
-- **`ToolErrorMiddleware`**: Convert tool exceptions to error `ToolMessage`s (opt-in per exception).
-
-### Tool Selection and Execution Policies
-
-- **`LLMToolSelectorMiddleware`**: Use a smaller LLM to filter to the most relevant tools before sending to the primary model.
-- **`ProviderToolSearchMiddleware`**: Search for and select tools from external tool providers.
-- **`LLMToolEmulator`**: Emulate tool behavior using an LLM instead of executing real tools.
-
-### Content and Safety
-
-- **`PIIMiddleware`**: Detect and redact personally identifiable information.
-- **`ModelRefusalMiddleware`**: Handle model refusal responses gracefully.
-
-### Execution and Modification
-
-- **`ShellToolMiddleware`**: Sandboxed shell execution with resource limits and execution policies.
-- **`ContextEditingMiddleware`**: Edit conversation context before and after model calls.
-- **`SummarizationMiddleware`**: Summarize message history to manage context window.
-- **`TodoListMiddleware`**: Track and manage agent-generated task lists.
-
-### Advanced Features
-
-- **`HumanInTheLoopMiddleware`**: Interrupt execution for human review and approval.
-- **`FilesystemFileSearchMiddleware`**: Search and retrieve files from the filesystem.
-
-For details, consult the API documentation and use examples in the middleware package.
-
-## Partner-Specific Middleware
-
-Beyond the core LangChain middleware, partners like Anthropic provide specialized middleware to unlock provider-specific features.
-
-### Anthropic Middleware
-
-The `langchain_anthropic` package provides middleware for Anthropic's Claude models:
-
-#### `AnthropicPromptCachingMiddleware`
-
-Optimizes API usage by caching conversation prefixes for Anthropic models. Prompt caching reduces latency and cost for stable agent content.
-
-```python
-from langchain_anthropic import ChatAnthropic
-from langchain_anthropic.middleware import AnthropicPromptCachingMiddleware
-from langchain.agents import create_agent
-
-middleware = [
-    AnthropicPromptCachingMiddleware(
-        type="ephemeral",
-        ttl="5m",
-        min_messages_to_cache=0,
-    )
-]
-
-agent = create_agent(
-    model=ChatAnthropic(model="claude-3-5-sonnet"),
-    tools=[...],
-    middleware=middleware,
-)
-```
-
-**Key features:**
-- Tags system message and tool definitions with `cache_control` so they are cached on first request.
-- Passes `cache_control` through `model_settings` to the Anthropic API.
-- Supports ephemeral cache with TTL of `5m` (5 minutes) or `1h` (1 hour).
-- Configurable minimum message threshold before caching activates.
-
-#### `ClaudeBashToolMiddleware`
-
-Exposes Anthropic's native bash tool (`bash_20250124`) to agents for direct shell command execution with sandboxing.
-
-```python
-from langchain_anthropic.middleware import ClaudeBashToolMiddleware
-from langchain.agents import create_agent
-
-middleware = [
-    ClaudeBashToolMiddleware(
-        workspace_root="/tmp/agent",
-        execution_policy=HostExecutionPolicy(timeout_seconds=30),
-    )
-]
-
-agent = create_agent(model, tools=[], middleware=middleware)
-```
-
-**Key features:**
-- Registers native Anthropic bash tool descriptor with model.
-- Supports workspace root, startup/shutdown commands, and execution policies.
-- Integrates with Anthropic's sandboxing for safe shell access.
-
-#### `StateFileSearchMiddleware` and Text Editor Tools
-
-Provide Glob and Grep search over state-based virtual files, plus text editor tools for Anthropic agents.
-
-```python
-from langchain_anthropic.middleware import (
-    StateFileSearchMiddleware,
-    StateClaudeTextEditorMiddleware,
-)
-from langchain.agents import create_agent
-
-middleware = [
-    StateClaudeTextEditorMiddleware(),      # Adds editor tools
-    StateFileSearchMiddleware(),            # Adds search tools
-]
-
-agent = create_agent(model, tools=[], middleware=middleware)
-```
-
-**Key features:**
-- Text editor tools allow agents to create, edit, and view files stored in state.
-- Search tools provide fast pattern matching (glob) and content search (grep).
-- Works with state-based file storage, enabling multi-turn file management.
-- Designed for coding, data analysis, and document processing tasks.
-
-#### `AnthropicPauseTurnMiddleware`
-
-Continues model turns paused by Anthropic's server tools (web search, web fetch) when the model returns `stop_reason: "pause_turn"`.
-
-```python
-from langchain_anthropic import ChatAnthropic
-from langchain_anthropic.middleware import AnthropicPauseTurnMiddleware
-from langchain.agents import create_agent
-
-agent = create_agent(
-    model=ChatAnthropic(
-        model="claude-sonnet-5-5",
-        reuse_last_container=True  # Required for code execution tools
-    ),
-    tools=[{"type": "web_search_20260209", "name": "web_search"}],
-    middleware=[AnthropicPauseTurnMiddleware()],
-)
-```
-
-**Key features:**
-- Automatically continues paused turns without adding user messages.
-- Sends multiple continuation requests (configurable via `max_continuations`).
-- Collects all turn responses (paused + final) and returns them in order.
-- Raises `PauseTurnLimitExceededError` if turn remains paused after max continuations (carries collected responses).
-- Requires `reuse_last_container=True` on `ChatAnthropic` for server tools that use code execution containers.
-
-#### Memory and File Tools
-
-Anthropic middleware also provides memory and file editing tools tailored to Claude's capabilities:
-
-- **`StateClaudeMemoryMiddleware`**: State-based memory tool for agents to read/write long-term context.
-- **`FilesystemClaudeMemoryMiddleware`**: Filesystem-based memory persistence.
-- **`StateClaudeTextEditorMiddleware`**: Text editor tool operating on state-based files.
-- **`FilesystemClaudeTextEditorMiddleware`**: Text editor tool on the filesystem.
-
-These tools extend Claude's ability to maintain stateful context and manage files across agent runs.
-
-## Tracing and Observability
-
-Middleware hooks are traced by the runtime, recording:
-- Input state and request objects
-- Execution time
-- Exceptions (if raised)
-- Output state and response
-
-### Controlling Trace Verbosity
-
-Set `trace_policy` on middleware to shape what gets recorded:
-
-```python
-from langchain.agents.middleware import TracePolicy, omit_payload
-
-class SensitiveMiddleware(AgentMiddleware):
-    # Don't record request payloads (messages, state) in spans
-    trace_policy = TracePolicy(process_inputs=omit_payload)
-    
-    def wrap_model_call(self, request, handler):
-        # Still receives full request, but span won't record it
-        return handler(request)
-```
-
-This is useful for:
-- Keeping trace logs lean (timing only, no payloads).
-- Excluding sensitive data from observability systems.
-
-## Testing Middleware
-
-### Unit Testing Middleware Logic
-
-Test middleware independently by mocking request and handler:
-
-```python
-from unittest.mock import Mock
-from langchain.agents.middleware import ModelRetryMiddleware
-from langchain.agents.middleware.types import ModelRequest, ModelResponse
-from langchain_core.messages import AIMessage
-
-def test_retry_on_failure():
-    middleware = ModelRetryMiddleware(max_retries=3)
-    
-    request = Mock(spec=ModelRequest)
-    request.model = Mock()
-    
-    # Simulate failure then success
-    handler = Mock(side_effect=[
-        Exception("Rate limit"),
-        AIMessage(content="Success")
-    ])
-    
-    result = middleware.wrap_model_call(request, handler)
-    
-    assert handler.call_count == 2
-    assert result.content == "Success"
-```
-
-### Integration Testing with Models
-
-Test middleware with real models in end-to-end scenarios:
-
-```python
-from langchain_anthropic import ChatAnthropic
-from langchain.agents import create_agent
-from langchain_core.messages import HumanMessage
-
-def test_agent_with_middleware():
-    agent = create_agent(
-        model=ChatAnthropic(model="claude-3-5-sonnet"),
-        tools=[calculator, search],
-        middleware=[
-            ModelRetryMiddleware(max_retries=2),
-            ToolErrorMiddleware(on_error=lambda e, r: str(e)),
-        ]
-    )
-    
-    result = agent.invoke({
-        "messages": [HumanMessage("What is 2 + 2?")]
-    })
-    
-    assert result["messages"][-1].content == "4"
-```
-
-## Integration with Agent Factory
-
-Middleware is registered when creating an agent:
-
-```python
-from langchain.agents import create_agent
-
-agent = create_agent(
-    model="openai:gpt-4o",
-    tools=[search_tool, calculator_tool],
-    system_prompt="You are helpful.",
-    middleware=[
-        ModelRetryMiddleware(max_retries=3),
-        ToolErrorMiddleware(on_error=lambda exc, req: f"Tool error: {exc}"),
-        before_model(can_jump_to=["end"])(depth_guard),
-    ],
-)
-
-# Use the agent
-result = agent.invoke({"messages": [HumanMessage("Search for AI news")]})
-```
-
-The agent factory:
-1. Registers all middleware hooks into the graph.
-2. Merges additional tools from middleware into the available tool set.
-3. Merges stream transformers from middleware.
-4. Applies trace policies to appropriate nodes.
-5. Compiles the LangGraph state machine.
-
-## Summary
-
-Middleware provides a clean, composable way to extend agent behavior:
-
-- **Lifecycle hooks** handle state transitions (before/after agent, before/after model).
-- **Wrapper handlers** intercept actual LLM and tool calls with full control.
-- **Composition** uses nested closures for wrapper handlers; lifecycle hooks run sequentially.
-- **State updates** merge messages (via reducers) and overwrite other fields.
-- **Decorators** simplify single-hook middleware without subclassing.
-- **Built-in middleware** covers common patterns (retries, limits, human-in-loop, tool selection, error handling).
-- **Partner middleware** unlocks provider features (Anthropic prompt caching, bash tool, file search).
-- **Tracing and observability** are integrated; control verbosity with `trace_policy`.
-- **Testing** follows unit and integration patterns to validate middleware behavior.
-
-This architecture enables modular, testable, and reusable agent customizations across logging, validation, optimization, control flow, and feature composition concerns.
+**Resilience:**
+- `ModelRetryMiddleware`: Retry failed model calls with backoff strategies.
+- `ToolRetryMiddleware`: Retry tool invocations on failure.
+- `ModelFallbackMiddleware`: Fall back to alternative models on error.
+
+**Limits & Control:**
+- `ModelCallLimitMiddleware`: Cap the number of model calls per agent invocation.
+- `ToolCallLimitMiddleware`: Limit total tool calls executed.
+- `HumanInTheLoopMiddleware`: Pause for human approval before continuing.
+
+**Safety & Validation:**
+- `ToolErrorMiddleware`: Convert tool exceptions to error messages for the model.
+- `PIIMiddleware`: Detect and redact personally identifiable information.
+- `ModelRefusalMiddleware`: Handle model refusals gracefully.
+
+**Tool Management:**
+- `LLMToolSelectorMiddleware`: Use an LLM to filter available tools dynamically.
+- `ToolSearchMiddleware`: Full-text search tools using BM25 or embeddings.
+- `FilesystemFileSearchMiddleware`: Search local files with Grep/Glob.
+- `ProviderToolSearchMiddleware`: Search provider-specific tools.
+- `ShellToolMiddleware`: Expose shell execution with sandboxing options.
+- `LLMToolEmulator`: Emulate tools with LLM-generated responses.
+
+**Specialized:**
+- `ContextEditingMiddleware`: Edit conversation context mid-turn.
+- `SummarizationMiddleware`: Compress old messages automatically.
+- `AutoModeMiddleware`: Switch between agentic and non-agentic modes.
+- `ModelRouterMiddleware`: Route requests to different models based on conditions.
+- `TodoListMiddleware`: Track and manage a todo list in state.
+
+## Anthropic-Specific Middleware
+
+The `langchain-anthropic` package provides specialized middleware for Claude:
+
+**Performance & Cost:**
+- `AnthropicPromptCachingMiddleware`: Cache conversation prefixes and tool definitions to reduce API latency and cost (supports ephemeral cache with configurable TTL).
+
+**Tool Integration:**
+- `ClaudeBashToolMiddleware`: Expose Anthropic's native bash tool (`bash_20250124`) with sandboxing and redaction options.
+- `StateFileSearchMiddleware`: File search (Grep/Glob) using agent state.
+- `StateClaudeTextEditorMiddleware` / `FilesystemClaudeTextEditorMiddleware`: Edit files with persistence.
+- `StateClaudeMemoryMiddleware` / `FilesystemClaudeMemoryMiddleware`: Persistent memory management.
+
+**Flow Control:**
+- `AnthropicPauseTurnMiddleware`: Continue paused model turns from server-side tool use, with configurable continuation limits.
+
+## Key Design Principles
+
+1. **Composition Order**: First middleware in the list = outermost layer. Inner-to-outer execution.
+2. **State Merging**: Messages merge; other fields overwrite. Last update wins.
+3. **Handler Control**: Middleware full control—retry, skip, or modify requests/responses.
+4. **Sync/Async Parity**: Use decorators for automatic dual-path support.
+5. **Error Transparency**: Let Langgraph control-flow exceptions pass through; catch application errors explicitly.
+6. **Tracing**: Set `trace_policy` to shape observability (omit payloads, etc.).

@@ -44,14 +44,16 @@ sources:
     resource: repo://libs/langchain_v1/langchain/agents/middleware/tool_error.py
   - id: openwiki-source-ca5686c3f30a4e08bba10929
     resource: repo://libs/langchain_v1/langchain/agents/middleware/tool_retry.py
+  - id: openwiki-source-adc83108036c8eeb2bf7c3af
+    resource: repo://libs/langchain_v1/langchain/agents/middleware/tool_search.py
   - id: openwiki-source-a5eb2874945fdc55df0c578f
     resource: repo://libs/langchain_v1/langchain/agents/middleware/tool_selection.py
   - id: openwiki-source-03e8ca0eebe37feda8566793
     resource: repo://libs/langchain_v1/langchain/agents/middleware/types.py
-generated: { by: "openwiki/0.5.0", at: "2026-12-07T08:19:44.984Z" }
+generated: { by: "openwiki/0.5.0", at: "2026-12-11T08:19:22.346Z" }
 verified:
   - by: openwiki/0.5.0
-    at: 2026-12-07T08:19:44.984Z
+    at: 2026-12-11T08:19:22.346Z
 ---
 
 ## Overview
@@ -550,8 +552,6 @@ LangChain provides several out-of-the-box middleware implementations for common 
 ### Model and Tool Routing
 
 - **ModelRouterMiddleware**: Routes between different models based on conditions
-- **LLMToolSelectorMiddleware**: Uses an LLM to select which tools are relevant to the query
-- **ProviderToolSearchMiddleware**: Defers tools behind provider-native tool search (Anthropic, OpenAI)
 - **AutoModeMiddleware**: Allows low-risk tool calls and blocks risky calls using a decision model
 
 ### Conversation and State Management
@@ -560,6 +560,12 @@ LangChain provides several out-of-the-box middleware implementations for common 
 - **ContextEditingMiddleware**: Edits conversation context (messages/state)
 - **SummarizationMiddleware**: Summarizes conversation history to reduce context window usage
 - **TodoListMiddleware**: Provides task planning and todo list management
+
+### Tool Search and Selection
+
+- **ToolSearchMiddleware**: Client-side tool search allowing the model to search a catalog and load tools dynamically
+- **LLMToolSelectorMiddleware**: Uses an LLM to select which tools are relevant to the query
+- **ProviderToolSearchMiddleware**: Defers tools behind provider-native tool search (Anthropic, OpenAI)
 
 ### Security and Data Protection
 

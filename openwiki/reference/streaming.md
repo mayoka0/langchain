@@ -12,10 +12,10 @@ sources:
     resource: repo://libs/core/langchain_core/language_models/chat_models.py
   - id: openwiki-source-77dc1fb726463969f9d53658
     resource: repo://libs/core/langchain_core/messages/ai.py
-generated: { by: "openwiki/0.5.0", at: "2026-11-13T08:16:35.902Z" }
+generated: { by: "openwiki/0.5.0", at: "2026-12-11T08:19:22.346Z" }
 verified:
   - by: openwiki/0.5.0
-    at: 2026-12-07T08:19:44.984Z
+    at: 2026-12-11T08:19:22.346Z
 ---
 
 ## Overview
@@ -34,7 +34,7 @@ The streaming system centers on three concerns:
 
 ### BaseChatModel.stream()
 
-**Location**: `repo://libs/core/langchain_core/language_models/chat_models.py#L770-L898`
+**Location**: `repo://libs/core/langchain_core/language_models/chat_models.py#L860-L994`
 
 Synchronous streaming entry point that yields `AIMessageChunk` objects as they are produced by the model.
 
@@ -72,7 +72,7 @@ def stream(
 
 ### BaseChatModel.astream()
 
-**Location**: `repo://libs/core/langchain_core/language_models/chat_models.py#L901-L1033`
+**Location**: `repo://libs/core/langchain_core/language_models/chat_models.py#L997-L1135`
 
 Asynchronous variant of `stream()`, mirroring the synchronous logic but using async/await and `AsyncCallbackManager`.
 
@@ -102,7 +102,7 @@ The async streaming protocol is identical to sync: initialize callbacks, yield c
 
 ### _should_stream()
 
-**Location**: `repo://libs/core/langchain_core/language_models/chat_models.py#L590-L626`
+**Location**: `repo://libs/core/langchain_core/language_models/chat_models.py#L676-L712`
 
 Determines whether a given model call should use streaming. Returns `True` if:
 
@@ -133,7 +133,7 @@ def _should_stream(
 
 ### _streaming_disabled()
 
-**Location**: `repo://libs/core/langchain_core/language_models/chat_models.py#L566-L588`
+**Location**: `repo://libs/core/langchain_core/language_models/chat_models.py#L652-L674`
 
 Returns `True` if streaming is hard-disabled for a call, regardless of implementation availability or handler attachment. Respected by both `_should_stream()` and `_should_use_protocol_streaming()`.
 
@@ -150,7 +150,7 @@ Checks:
 
 ### AIMessageChunk
 
-**Location**: `repo://libs/core/langchain_core/messages/ai.py#L418-L536`
+**Location**: `repo://libs/core/langchain_core/messages/ai.py#L418-L649`
 
 Represents a partial, incremental update to an AI message during streaming. Unlike `AIMessage`, it is designed to be **mergeable** via the `+` operator.
 
@@ -196,7 +196,7 @@ All inherit from `BaseMessageChunk` and support merging via `+`.
 
 ### ChatModelStream
 
-**Location**: `repo://libs/core/langchain_core/language_models/chat_model_stream.py#L557+`
+**Location**: `repo://libs/core/langchain_core/language_models/chat_model_stream.py#L1200-L1349`
 
 Synchronous wrapper for protocol-level event handling and typed projections. Returned by `BaseChatModel.stream_events(version="v3")`.
 
@@ -271,7 +271,7 @@ for event in stream:
 
 ### AsyncChatModelStream
 
-**Location**: `repo://libs/core/langchain_core/language_models/chat_model_stream.py#L557+`
+**Location**: `repo://libs/core/langchain_core/language_models/chat_model_stream.py#L1356-L1510`
 
 Asynchronous variant of `ChatModelStream`. Returned by `BaseChatModel.astream_events(version="v3")`.
 
@@ -398,7 +398,7 @@ Synchronous iterable of accumulated deltas with pull-based backpressure.
 
 ### SyncTextProjection
 
-**Location**: `repo://libs/core/langchain_core/language_models/chat_model_stream.py#L284-L338`
+**Location**: `repo://libs/core/langchain_core/language_models/chat_model_stream.py#L286-L339`
 
 String-specialized sync projection for `.text` and `.reasoning` projections. Enforces string-only deltas and final values.
 
@@ -427,7 +427,7 @@ Async iterable of accumulated deltas that is also awaitable for the final value.
 
 ### AsyncTextProjection
 
-**Location**: `repo://libs/core/langchain_core/language_models/chat_model_stream.py#L514-L549`
+**Location**: `repo://libs/core/langchain_core/language_models/chat_model_stream.py#L516-L551`
 
 String-specialized async projection. Enforces string-only deltas; `__await__` returns string or empty string if unfinished.
 
@@ -437,7 +437,7 @@ String-specialized async projection. Enforces string-only deltas; `__await__` re
 
 ### _stream()
 
-**Base Location**: `repo://libs/core/langchain_core/language_models/chat_models.py`
+**Base Location**: `repo://libs/core/langchain_core/language_models/chat_models.py#L2503-L2521`
 
 Subclasses override `_stream()` to produce `ChatGenerationChunk` objects. Base class provides a fallback that raises `NotImplementedError`.
 
@@ -466,7 +466,7 @@ Each chunk must contain a `ChatGenerationChunk.message` (an `AIMessageChunk`). C
 
 ### _astream()
 
-**Base Location**: `repo://libs/core/langchain_core/language_models/chat_models.py`
+**Base Location**: `repo://libs/core/langchain_core/language_models/chat_models.py#L2523-L2559`
 
 Asynchronous variant of `_stream()`. Subclasses override to produce `ChatGenerationChunk` objects asynchronously.
 
@@ -490,6 +490,8 @@ If only `_stream()` is implemented, async calls can fall back to running sync in
 
 **Optional Hook**: Implement for native protocol event generation (v3 streaming).
 
+**Used by**: `repo://libs/core/langchain_core/language_models/chat_models.py#L804-L823`
+
 **Signature**:
 
 ```python
@@ -510,6 +512,8 @@ When implemented, the stream driver calls this instead of bridging `_stream()` v
 ### _astream_chat_model_events()
 
 **Optional Hook**: Async variant of `_stream_chat_model_events()`.
+
+**Used by**: `repo://libs/core/langchain_core/language_models/chat_models.py#L838-L857`
 
 ---
 

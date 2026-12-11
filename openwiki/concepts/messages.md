@@ -1,7 +1,7 @@
 ---
 type: "Concept"
-title: "Messages: Core Abstraction for LLM Conversations"
-description: "Core message types (AIMessage, HumanMessage, ToolMessage, SystemMessage), content blocks, serialization, filtering utilities, notification metadata, and the message protocol at the heart of LangChain workflows."
+title: "Messages: Canonical LLM Communication Format"
+description: "The unified message abstraction protocol for LLM communication: message types, content blocks (text, images, tool calls), and block translators for provider-specific format conversions."
 tags: ["messages", "content-blocks", "tool-calling", "multimodal", "streaming", "message-chunks", "notification-metadata"]
 sources:
   - id: openwiki-source-082de992161c42ff19186b3a
@@ -42,15 +42,15 @@ sources:
     resource: repo://libs/core/tests/unit_tests/messages/test_notification.py
   - id: openwiki-source-5b54a79fff5b1358acd7d4f3
     resource: repo://libs/core/tests/unit_tests/test_messages.py
-generated: { by: "openwiki/0.5.0", at: "2026-11-24T08:17:18.845Z" }
+generated: { by: "openwiki/0.5.0", at: "2026-12-11T08:19:22.346Z" }
 verified:
   - by: openwiki/0.5.0
-    at: 2026-12-07T08:19:44.984Z
+    at: 2026-12-11T08:19:22.346Z
 ---
 
-# Messages: Core Abstraction for LLM Conversations
+# Messages: Canonical LLM Communication Format
 
-Messages are the **data contract** between application code and language models. They form the I/O abstraction for every conversation: human input flows in as `HumanMessage`, the model responds with `AIMessage`, tools execute and return results via `ToolMessage`, and system instructions prime model behavior via `SystemMessage`. This document covers the message class hierarchy, message content representations (including multimodal content blocks), tool-related types, streaming and message chunk concatenation semantics, notification metadata for marking system-generated messages, and provider-specific translation patterns.
+Messages are the **unified data contract** between application code and language models, defining the canonical format for all LLM interactions. They form the I/O abstraction for every conversation: human input flows in as `HumanMessage`, the model responds with `AIMessage`, tools execute and return results via `ToolMessage`, and system instructions prime model behavior via `SystemMessage`. This document covers the message class hierarchy, message content representations (including multimodal content blocks), tool-related types, streaming and message chunk concatenation semantics, notification metadata for marking system-generated messages, and provider-specific translation patterns that convert between canonical and provider-specific formats.
 
 ## Core Message Hierarchy
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f2931de06f644b6762346aee379febe18b2b16c128f2cd9e0fd1e1a4d8787e7d",
+  "pageVersion": "sha256:689e052ad4477e00416c3403e27286bfde298d4a2c46542b7fee6ba0d93346f6",
   "claims": [
     {
       "id": "claim_37a46b11c73844ac8d4d5ee6f2f737c6",
@@ -8,11 +8,11 @@
       "evidence": [
         {
           "resource": "repo://libs/langchain_v1/langchain/agents/factory.py",
-          "version": "repo-file-v1:sha256:0a287d547df87cdc772140e54afdadd0c5c36351d2ee953aa47259f159e595d5"
+          "version": "repo-file-v1:sha256:dd311085ca76189d55f70e6adafa9a397201b0936d9740b70e4fb5beb78dc6b6"
         },
         {
           "resource": "repo://libs/langchain_v1/langchain/agents/middleware/types.py",
-          "version": "repo-file-v1:sha256:a54d19d95dce38d27cc6920a5e05b6e1ebd4526d630d9bcf435a6a479d6edcca"
+          "version": "repo-file-v1:sha256:0c522642308252e73d7aec1ffb7020e1fcef32e30f90a077e249bf25b0ce79cd"
         }
       ]
     },
@@ -21,32 +21,36 @@
       "statement": "LangChain provides convenience decorators (@before_agent, @after_agent, @before_model, @after_model, @wrap_model_call, @wrap_tool_call, @dynamic_prompt, @hook_config) that dynamically generate AgentMiddleware subclasses from plain functions at runtime, accepting parameters for state_schema, tools, can_jump_to (lifecycle hooks), and name, eliminating the need to manually subclass AgentMiddleware.",
       "evidence": [
         {
-          "resource": "repo://libs/langchain_v1/langchain/agents/middleware/types.py#L1320-L1510",
+          "resource": "repo://libs/langchain_v1/langchain/agents/middleware/types.py#L1145-L1300",
+          "version": "repo-lines-v1:sha256:728ed66e6c4c1a3d487087e31c8fbc28623999b50fab8fb687f906cc196c0bdd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzZGU5M2NlNmVjZWY5NGU4NjZiNTg0ODdhNzMxZTE1OWNlNzZhNjVmNjUzN2E5YjVkOWMxYzk2MWJiZmM2ZDQ2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3NTAxYmM4OGZjZDI4MzU1ODYwYmViNzg2MzNiN2YwYzc0MmUxNTQ1ODA2YzJiMzNmODE4NjBmYmViZWI2NGI5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkNjBmZTg2NTMxMGRlMzMwZjE2YzQyZTY4ZjMwMWMzODNhZjg3MDk2NzVhYjYyN2E0OTcxNmY0YzQ2OWFiOGU0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3OTEzMDlkNzIyOWZhMmUzMzA3NjdhYTk5OGVlMTUwY2U5MjJjOTQzYTA0ZmZiY2FmMTRhY2FmMWRhOGViZDI3In0"
+        },
+        {
+          "resource": "repo://libs/langchain_v1/langchain/agents/middleware/types.py#L1322-L1512",
           "version": "repo-lines-v1:sha256:cd505344e06db4d51fdc8a038eae8da6f75f2af48cd9af9d97b18adfc29afb7a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTkxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwZjNhOThkN2FjZmJhZGZhOTU0NGE3NjE4NDZjMDk1NTI3MDkzOTg1NzA3MjVlNTJjOTk0MWJjMzI0NDg3NmZhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3NTAxYmM4OGZjZDI4MzU1ODYwYmViNzg2MzNiN2YwYzc0MmUxNTQ1ODA2YzJiMzNmODE4NjBmYmViZWI2NGI5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkNjBmZTg2NTMxMGRlMzMwZjE2YzQyZTY4ZjMwMWMzODNhZjg3MDk2NzVhYjYyN2E0OTcxNmY0YzQ2OWFiOGU0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3OTEzMDlkNzIyOWZhMmUzMzA3NjdhYTk5OGVlMTUwY2U5MjJjOTQzYTA0ZmZiY2FmMTRhY2FmMWRhOGViZDI3In0"
         },
         {
-          "resource": "repo://libs/langchain_v1/langchain/agents/middleware/types.py#L1532-L1688",
+          "resource": "repo://libs/langchain_v1/langchain/agents/middleware/types.py#L1534-L1690",
           "version": "repo-lines-v1:sha256:af444ff0070a898f128e4a46cdcd17f1b0992776511a51000732e8516ff1cdbd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkNzMxZDAxZjE1MzRlNTgzYmRhZDE4YjQ0ZjQ5OTMxYzJhNmI2YjJlM2MwZDZjMmIyYjhlMDZjYWYyMjFmYWQwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3NTAxYmM4OGZjZDI4MzU1ODYwYmViNzg2MzNiN2YwYzc0MmUxNTQ1ODA2YzJiMzNmODE4NjBmYmViZWI2NGI5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkNjBmZTg2NTMxMGRlMzMwZjE2YzQyZTY4ZjMwMWMzODNhZjg3MDk2NzVhYjYyN2E0OTcxNmY0YzQ2OWFiOGU0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3OTEzMDlkNzIyOWZhMmUzMzA3NjdhYTk5OGVlMTUwY2U5MjJjOTQzYTA0ZmZiY2FmMTRhY2FmMWRhOGViZDI3In0"
         },
         {
-          "resource": "repo://libs/langchain_v1/langchain/agents/middleware/types.py#L1706-L1840",
-          "version": "repo-lines-v1:sha256:a6731e691494c2bd492799fabe8945c94dac4d01a373354d64904987f127ac76:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxYmFiY2ZkYjBkNmEwMTliNDA5YTY5MDQ1ZTJkYzg1YWE5OTI4NjZiODBkNDhkYjRlMDQxZThhMzc4ZWYxZjMyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1OTA5YTUzYTYxOGQwMjhlMWQzMDAwYzBhN2FiY2VlY2JlNWZiMzdmNGU1MTFlZmU0NjY0M2ZhZDZlNjY4NzJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkNjBmZTg2NTMxMGRlMzMwZjE2YzQyZTY4ZjMwMWMzODNhZjg3MDk2NzVhYjYyN2E0OTcxNmY0YzQ2OWFiOGU0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxMGFiZTZjMmE4MTY1Yzg0MjgwMmY2ZDNiNWU1Yjc5OGU0MGU5MTI1ZDA3MzRiMzcyNzg2MDk2NTYxMzY2Y2FhIn0"
+          "resource": "repo://libs/langchain_v1/langchain/agents/middleware/types.py#L1708-L1846",
+          "version": "repo-lines-v1:sha256:e3f0166c0651631e69ba912fd3fd3b5c6ea4a84856d67b022dc0e58f3ba59238:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxYmFiY2ZkYjBkNmEwMTliNDA5YTY5MDQ1ZTJkYzg1YWE5OTI4NjZiODBkNDhkYjRlMDQxZThhMzc4ZWYxZjMyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3NTAxYmM4OGZjZDI4MzU1ODYwYmViNzg2MzNiN2YwYzc0MmUxNTQ1ODA2YzJiMzNmODE4NjBmYmViZWI2NGI5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkNjBmZTg2NTMxMGRlMzMwZjE2YzQyZTY4ZjMwMWMzODNhZjg3MDk2NzVhYjYyN2E0OTcxNmY0YzQ2OWFiOGU0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3OTEzMDlkNzIyOWZhMmUzMzA3NjdhYTk5OGVlMTUwY2U5MjJjOTQzYTA0ZmZiY2FmMTRhY2FmMWRhOGViZDI3In0"
         },
         {
-          "resource": "repo://libs/langchain_v1/langchain/agents/middleware/types.py#L1866-L2017",
+          "resource": "repo://libs/langchain_v1/langchain/agents/middleware/types.py#L1868-L2019",
           "version": "repo-lines-v1:sha256:0b99bff9cd169d58b15364e346bef3c757c1b39cd8ac67f9aa63e47a91d3491d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1ODhkYzdlY2NkNjI3MWQ4NjM1MGY5Yjc3MDAyNjg4OGYyYzg5MzA3YzZmYjUwMWFhMmRlMDM2MGI3MjJjM2Q0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3NTAxYmM4OGZjZDI4MzU1ODYwYmViNzg2MzNiN2YwYzc0MmUxNTQ1ODA2YzJiMzNmODE4NjBmYmViZWI2NGI5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkNjBmZTg2NTMxMGRlMzMwZjE2YzQyZTY4ZjMwMWMzODNhZjg3MDk2NzVhYjYyN2E0OTcxNmY0YzQ2OWFiOGU0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3OTEzMDlkNzIyOWZhMmUzMzA3NjdhYTk5OGVlMTUwY2U5MjJjOTQzYTA0ZmZiY2FmMTRhY2FmMWRhOGViZDI3In0"
         },
         {
-          "resource": "repo://libs/langchain_v1/langchain/agents/middleware/types.py#L2039-L2203",
-          "version": "repo-lines-v1:sha256:c7fba8ac30341647f6c029d6d94a4c261edbf2044bd3609e8649afb88a80aa94:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNGZkZDc0OGIxZDVlZTc4ODIzZGM4NjhlZjUyYjgwOTZlODAxNGFlN2Q2NjEyMmEwZDAxYmI3OGFlN2U3ZGYzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3NTAxYmM4OGZjZDI4MzU1ODYwYmViNzg2MzNiN2YwYzc0MmUxNTQ1ODA2YzJiMzNmODE4NjBmYmViZWI2NGI5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkNjBmZTg2NTMxMGRlMzMwZjE2YzQyZTY4ZjMwMWMzODNhZjg3MDk2NzVhYjYyN2E0OTcxNmY0YzQ2OWFiOGU0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://libs/langchain_v1/langchain/agents/middleware/types.py#L2041-L2200",
+          "version": "repo-lines-v1:sha256:71b93510465a38ef15a4423e4ab36713b484bfd8358da126891c915205a45fc3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNGZkZDc0OGIxZDVlZTc4ODIzZGM4NjhlZjUyYjgwOTZlODAxNGFlN2Q2NjEyMmEwZDAxYmI3OGFlN2U3ZGYzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlNDZmMzlmNTk0Yjg0NzJhMmFkMjQxYzZkNTdlZTI0NDA1MTk2YjhlN2YyM2RhZGVlNzZkMDI0ZmE3ZGExYzAzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkNjBmZTg2NTMxMGRlMzMwZjE2YzQyZTY4ZjMwMWMzODNhZjg3MDk2NzVhYjYyN2E0OTcxNmY0YzQ2OWFiOGU0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhYmJkNThjZDMxYWI3MGM3NTkzYmM0YWM1NGJhNjA1YTE2YzA5NGY3Y2VkMzU3YWJhMzEyMDI0OWZmNzE4YmU1In0"
         },
         {
-          "resource": "repo://libs/langchain_v1/langchain/agents/middleware/types.py#L881-L932",
-          "version": "repo-lines-v1:sha256:d72ab9e9837a845d6a47128eb308726b24cf6de7a6db06f8dfbdc66a543c10ce:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlNjMxNGFhMjQyMzIyOTE2NjU3NmE3MWI5N2FiYTQ3NTc4ZjI4MDBjMzYyZGIwMDZkNWE4ZmE4MTgwOGUzMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1MDFiYzg4ZmNkMjgzNTU4NjBiZWI3ODYzM2I3ZjBjNzQyZTE1NDU4MDZjMmIzM2Y4MTg2MGZiZWJlYjY0YjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzNWMxMzBmMjdlOTE5MGFjOTUxMzI5NDUxMDE4NWMwYjkzNWFiYTQ0NzI0YzhhYWU3ZmI3MThkYTM0MDNhZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5MTMwOWQ3MjI5ZmEyZTMzMDc2N2FhOTk4ZWUxNTBjZTkyMmM5NDNhMDRmZmJjYWYxNGFjYWYxZGE4ZWJkMjcifQ"
+          "resource": "repo://libs/langchain_v1/langchain/agents/middleware/types.py#L881-L935",
+          "version": "repo-lines-v1:sha256:e06f63260903425bceaa1c223fead2d1c0c1e4f38e52a69c15ae5dd492fecd73:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlNjMxNGFhMjQyMzIyOTE2NjU3NmE3MWI5N2FiYTQ3NTc4ZjI4MDBjMzYyZGIwMDZkNWE4ZmE4MTgwOGUzMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzNWMxMzBmMjdlOTE5MGFjOTUxMzI5NDUxMDE4NWMwYjkzNWFiYTQ0NzI0YzhhYWU3ZmI3MThkYTM0MDNhZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNWM0ZjQ2Y2JhM2ExNWRlYmU1ZWE3YjIwNWQ0M2M5NmFiYzM2NmJiM2I2Y2IwZWU5ZDY3ZGNlYjJlN2FhMjUifQ"
         },
         {
-          "resource": "repo://libs/langchain_v1/langchain/agents/middleware/types.py#L954-L1122",
-          "version": "repo-lines-v1:sha256:c6becab2cb0a3a2c0a1a1fde9f44ce16291d38f192a1c8543d7579f92aae235f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5M2EwMTBhZTY2NDEyZTgzNzc2YTY2YmI5ZWQyOTc5NTc2YTMwODlkN2RmNDAzZjRlYmQwZDU5MzI0ZjA4ZGRhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkNjBmZTg2NTMxMGRlMzMwZjE2YzQyZTY4ZjMwMWMzODNhZjg3MDk2NzVhYjYyN2E0OTcxNmY0YzQ2OWFiOGU0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjOGY0MjVkNTU4ZDY1NTE5ZTQ0NGY4ZGVlNTA1NzQxMTA1MjI5YjQ1ODdlYTVjYTg0MWNiNmY0YWM2OWIxNzhkIn0"
+          "resource": "repo://libs/langchain_v1/langchain/agents/middleware/types.py#L956-L1123",
+          "version": "repo-lines-v1:sha256:56746b5e6e0e78eeddd7b4540f5b444d6a967de653c80357d92307dd85f66016:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5M2EwMTBhZTY2NDEyZTgzNzc2YTY2YmI5ZWQyOTc5NTc2YTMwODlkN2RmNDAzZjRlYmQwZDU5MzI0ZjA4ZGRhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3NTAxYmM4OGZjZDI4MzU1ODYwYmViNzg2MzNiN2YwYzc0MmUxNTQ1ODA2YzJiMzNmODE4NjBmYmViZWI2NGI5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkNjBmZTg2NTMxMGRlMzMwZjE2YzQyZTY4ZjMwMWMzODNhZjg3MDk2NzVhYjYyN2E0OTcxNmY0YzQ2OWFiOGU0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3OTEzMDlkNzIyOWZhMmUzMzA3NjdhYTk5OGVlMTUwY2U5MjJjOTQzYTA0ZmZiY2FmMTRhY2FmMWRhOGViZDI3In0"
         }
       ]
     },
@@ -96,11 +100,11 @@
     },
     {
       "id": "claim_8102924c009340e0b348b7932739567e",
-      "statement": "Built-in middleware implementations in LangChain cover execution control and error handling (ModelRetryMiddleware for exponential backoff retries, ModelFallbackMiddleware for model fallback, ModelRefusalMiddleware for refusal exceptions, ToolRetryMiddleware for tool retries, ToolErrorMiddleware for error conversion, ModelCallLimitMiddleware and ToolCallLimitMiddleware for execution limits), model and tool routing (ModelRouterMiddleware for conditional routing, LLMToolSelectorMiddleware for LLM-based tool selection, ProviderToolSearchMiddleware for provider-native tool search, AutoModeMiddleware for risk-based tool execution), conversation management (HumanInTheLoopMiddleware for approval workflows with edits, ContextEditingMiddleware for message/state editing, SummarizationMiddleware for history summarization, TodoListMiddleware for task planning), security (PiiMiddleware for data redaction, ShellToolMiddleware for safe shell execution), and integration/testing (FilesystemFileSearchMiddleware for file search, LLMToolEmulator for tool emulation).",
+      "statement": "Built-in middleware implementations in LangChain cover execution control and error handling (ModelRetryMiddleware for exponential backoff retries, ModelFallbackMiddleware for model fallback, ModelRefusalMiddleware for refusal exceptions, ToolRetryMiddleware for tool retries, ToolErrorMiddleware for error conversion, ModelCallLimitMiddleware and ToolCallLimitMiddleware for execution limits), model and tool routing (ModelRouterMiddleware for conditional routing, AutoModeMiddleware for risk-based tool execution), conversation management (HumanInTheLoopMiddleware for approval workflows with edits, ContextEditingMiddleware for message/state editing, SummarizationMiddleware for history summarization, TodoListMiddleware for task planning), tool search and selection (ToolSearchMiddleware for client-side tool search, LLMToolSelectorMiddleware for LLM-based tool selection, ProviderToolSearchMiddleware for provider-native tool search), security (PiiMiddleware for data redaction, ShellToolMiddleware for safe shell execution), and integration/testing (FilesystemFileSearchMiddleware for file search, LLMToolEmulator for tool emulation).",
       "evidence": [
         {
           "resource": "repo://libs/langchain_v1/langchain/agents/middleware/__init__.py",
-          "version": "repo-file-v1:sha256:b442784cecad802b1e49de0766e8a4ed4d230b7e22abde800dc02d063b5231e6"
+          "version": "repo-file-v1:sha256:b6164200053e43163aa0b80d27701c09738974f18c038860acc978311bf9b69a"
         },
         {
           "resource": "repo://libs/langchain_v1/langchain/agents/middleware/auto_mode.py",
@@ -124,7 +128,7 @@
         },
         {
           "resource": "repo://libs/langchain_v1/langchain/agents/middleware/model_fallback.py",
-          "version": "repo-file-v1:sha256:7c38fcb90f7129b991eb5d3cc6efb0f63c3a982032ed2fee0dddc82c06500415"
+          "version": "repo-file-v1:sha256:24e421b7e3ce432d153d0e26645443626b12e317bfe3ef310f714994a7de848c"
         },
         {
           "resource": "repo://libs/langchain_v1/langchain/agents/middleware/model_refusal.py",
@@ -175,6 +179,10 @@
           "version": "repo-file-v1:sha256:c60658ccdc6be6728005cc5178b5448d5c994c3c9e9068243c96189e27cfd97d"
         },
         {
+          "resource": "repo://libs/langchain_v1/langchain/agents/middleware/tool_search.py",
+          "version": "repo-file-v1:sha256:e36e00e1b018acbfc6a5e11a8e3be6e7789d8a3d26da2c197e66418575666297"
+        },
+        {
           "resource": "repo://libs/langchain_v1/langchain/agents/middleware/tool_selection.py",
           "version": "repo-file-v1:sha256:d90ebb2fbbf70be73a32c87199b29fa495c32bdebdbb6f9f329ba569c264447e"
         }
@@ -221,6 +229,6 @@
   ],
   "verification": {
     "by": "openwiki/0.5.0",
-    "at": "2026-12-07T08:19:44.984Z"
+    "at": "2026-12-11T08:19:22.346Z"
   }
 }

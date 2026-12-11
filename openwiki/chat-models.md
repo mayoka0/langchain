@@ -4,6 +4,8 @@ title: "Chat Model Interface and Lifecycle"
 description: "Document BaseChatModel protocol, input/output handling, streaming, and integration points with callbacks and model profiling. Covers the init_chat_model() factory, provider registry, and model instantiation."
 tags: [chat-models, llm-integration, streaming, structured-output, model-capabilities, model-initialization]
 sources:
+  - id: openwiki-source-a702d4b2162ddc17e6bee5fd
+    resource: repo://libs/core/langchain_core/language_models/_finish_reason.py
   - id: openwiki-source-132f3183693cd9cf79d029a5
     resource: repo://libs/core/langchain_core/language_models/base.py
   - id: openwiki-source-5f8bc32563177d89fbab9b2f
@@ -14,10 +16,10 @@ sources:
     resource: repo://libs/core/langchain_core/language_models/model_profile.py
   - id: openwiki-source-c479d4fffee5cf62576699e4
     resource: repo://libs/langchain_v1/langchain/chat_models/base.py
-generated: { by: "openwiki/0.5.0", at: "2026-12-02T08:22:09.653Z" }
+generated: { by: "openwiki/0.5.0", at: "2026-12-11T08:19:22.346Z" }
 verified:
   - by: openwiki/0.5.0
-    at: 2026-12-07T08:19:44.984Z
+    at: 2026-12-11T08:19:22.346Z
 ---
 
 ## Overview
@@ -52,7 +54,7 @@ The `_convert_input` method normalizes all input forms to a `PromptValue` for do
 
 ### Synchronous Methods
 
-**`invoke`** (`repo://libs/core/langchain_core/language_models/chat_models.py#L527-L551`) is the primary synchronous entrypoint:
+**`invoke`** (`repo://libs/core/langchain_core/language_models/chat_models.py#L567-L591`) is the primary synchronous entrypoint:
 
 ```python
 def invoke(
@@ -70,7 +72,7 @@ def invoke(
 - Extracts and returns the first generation's message
 - Propagates `run_id`, callbacks, tags, and metadata from config
 
-**`stream`** (`repo://libs/core/langchain_core/language_models/chat_models.py#L781-L914`) yields `AIMessageChunk` objects as they arrive:
+**`stream`** (`repo://libs/core/langchain_core/language_models/chat_models.py#L859-L995`) yields `AIMessageChunk` objects as they arrive:
 
 ```python
 def stream(
@@ -93,7 +95,7 @@ def stream(
 
 ### Asynchronous Methods
 
-**`ainvoke`** (`repo://libs/core/langchain_core/language_models/chat_models.py#L554-L575`) is the async variant:
+**`ainvoke`** (`repo://libs/core/langchain_core/language_models/chat_models.py#L593-L622`) is the async variant:
 
 ```python
 async def ainvoke(
@@ -109,7 +111,7 @@ async def ainvoke(
 - Awaits `agenerate_prompt`
 - Otherwise mirrors `invoke` behavior
 
-**`astream`** (`repo://libs/core/langchain_core/language_models/chat_models.py#L916-L1053`) is the async streaming variant:
+**`astream`** (`repo://libs/core/langchain_core/language_models/chat_models.py#L996-L1133`) is the async streaming variant:
 
 ```python
 async def astream(
@@ -129,7 +131,7 @@ async def astream(
 
 ### Stream Decision Logic
 
-**`_should_stream()`** (`repo://libs/core/langchain_core/language_models/chat_models.py#L601-L637`) determines whether to use the streaming code path:
+**`_should_stream()`** (`repo://libs/core/langchain_core/language_models/chat_models.py#L676-L712`) determines whether to use the streaming code path:
 
 ```python
 def _should_stream(
@@ -157,7 +159,7 @@ Returns `False` (fallback to non-streaming) if:
 
 ### Stream Implementation Methods
 
-**`_stream()`** (`repo://libs/core/langchain_core/language_models/chat_models.py#L2327-L2345`) is the sync streaming hook (optional override):
+**`_stream()`** (`repo://libs/core/langchain_core/language_models/chat_models.py#L2503-L2521`) is the sync streaming hook (optional override):
 
 ```python
 def _stream(
@@ -173,7 +175,7 @@ def _stream(
 - Default raises `NotImplementedError` (fallback to `_generate`)
 - Receives run_manager for per-token callbacks
 
-**`_astream()`** (`repo://libs/core/langchain_core/language_models/chat_models.py#L2347-L2383`) is the async streaming hook (optional override):
+**`_astream()`** (`repo://libs/core/langchain_core/language_models/chat_models.py#L2523-L2559`) is the async streaming hook (optional override):
 
 ```python
 async def _astream(
@@ -218,7 +220,7 @@ Each projection can be iterated for deltas or awaited/drained for the final valu
 
 ### Core Generation Methods
 
-**`_generate()`** (`repo://libs/core/langchain_core/language_models/chat_models.py#L2280-L2298`) is the **required abstract method** all subclasses must implement:
+**`_generate()`** (`repo://libs/core/langchain_core/language_models/chat_models.py#L2457-L2475`) is the **required abstract method** all subclasses must implement:
 
 ```python
 @abstractmethod
@@ -236,7 +238,7 @@ def _generate(
 - Must handle errors internally or propagate them
 - Receives normalized messages and a run manager for callbacks
 
-**`_agenerate()`** (`repo://libs/core/langchain_core/language_models/chat_models.py#L2300-L2325`) is the optional async override:
+**`_agenerate()`** (`repo://libs/core/langchain_core/language_models/chat_models.py#L2476-L2501`) is the optional async override:
 
 ```python
 async def _agenerate(
@@ -253,7 +255,7 @@ async def _agenerate(
 
 ### Cached Generation
 
-**`_generate_with_cache()`** and **`_agenerate_with_cache()`** (located at `repo://libs/core/langchain_core/language_models/chat_models.py#L1956-L2277`) wrap the core methods with:
+**`_generate_with_cache()`** and **`_agenerate_with_cache()`** (located at `repo://libs/core/langchain_core/language_models/chat_models.py#L2116-L2285` and `#L2287-L2400`) wrap the core methods with:
 
 1. **Prompt caching**: Checks if `self.cache` or global `get_llm_cache()` has cached results for the input
 2. **Cache hits**: Returns cached generations and replays them as v2 events if a v2 handler is attached (via `_replay_v2_events_for_cache_hit`)
@@ -281,9 +283,26 @@ Returns an `LLMResult` with generations grouped by input prompt and combined llm
 Stream and generate methods normalize messages via `_normalize_messages()` before passing to `_stream()` or `_generate()`. Each streamed chunk and final message receive a unique ID (derived from run_id) via `message.id` assignment for tracing:
 
 - If the chunk message already has an `id` from the provider, that is preserved as the `provider_id`
-- Otherwise, the `id` is set to `{LC_ID_PREFIX}-{run_manager.run_id}` (formatted at `repo://libs/core/langchain_core/language_models/chat_models.py#L844-L852`)
-- A final empty chunk with `chunk_position="last"` is emitted when streaming completes (at `repo://libs/core/langchain_core/language_models/chat_models.py#L872-L890`)
+- Otherwise, the `id` is set to `{LC_ID_PREFIX}-{run_manager.run_id}` (formatted at `repo://libs/core/langchain_core/language_models/chat_models.py#L929-L931`)
+- A final empty chunk with `chunk_position="last"` is emitted when streaming completes (at `repo://libs/core/langchain_core/language_models/chat_models.py#L955-L971`)
 - Each chunk's `response_metadata` is populated via `_gen_info_and_msg_metadata()`, merging generation_info and message.response_metadata
+
+## Finish Reason Handling
+
+**Location**: `repo://libs/core/langchain_core/language_models/_finish_reason.py#L1-L59`
+
+The `_finish_reason` module provides utilities for reading and normalizing finish signals from provider responses:
+
+**`_finish_fields(response_metadata, has_tool_calls, has_refusal)`** (`#L15-L45`):
+- Extracts finish fields (`finish_reason`, `normalized_finish_reason`, `finish_state`) from provider-set response metadata
+- Applies generic corrections: `normalized_finish_reason="stop"` becomes `"tool_call"` if `has_tool_calls=True`, or `"refusal"` if `has_refusal=True`
+- Providers own the mapping from their raw finish reason values to normalized forms
+
+**`_has_finish_signal(response_metadata)`** (`#L48-L59`):
+- Returns `True` if any finish field is set in response metadata
+- Used to validate stream completeness and detect missing finish signals
+
+Chat models use these utilities in `_raise_if_stream_incomplete()` and `_raise_if_finish_event_incomplete()` to enforce finish signal requirements when `require_finish_signal=True`.
 
 ## Callback Lifecycle
 
@@ -297,13 +316,13 @@ Chat models emit callbacks throughout execution. The key events are:
    - Fires when `invoke`, `stream`, or `generate` begins
    - Receives serialized model config, formatted input messages, invocation params, and batch size
    - Returns run manager(s) bound to the operation
-   - Emitted at `repo://libs/core/langchain_core/language_models/chat_models.py#L827-L835` in stream and similar locations in other methods
+   - Emitted at `repo://libs/core/langchain_core/language_models/chat_models.py#L906-L914` in stream and similar locations in other methods
    
 2. **`on_llm_new_token`** (streaming only):
    - Fires once per streamed token/chunk
    - Receives token string and `ChatGenerationChunk` metadata
    - Allows real-time output capture
-   - Called at `repo://libs/core/langchain_core/language_models/chat_models.py#L867` and `#L1008`
+   - Called at `repo://libs/core/langchain_core/language_models/chat_models.py#L946` and `#L1089`
 
 3. **`on_llm_end`**:
    - Fires when generation completes successfully

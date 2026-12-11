@@ -3,15 +3,15 @@ type: "Workflow"
 title: "Agent Execution: Agentic Loops and State Management"
 description: "Detailed walkthrough of agent lifecycle, execution loops, state management, tool calling, error handling, and observability in LangChain agents."
 tags: ["agents", "agentic-loop", "middleware", "tool-calling", "state-management", "observability"]
+verified:
+  - by: openwiki/0.5.0
+    at: 2026-12-11T08:19:22.346Z
 sources:
   - id: openwiki-source-71e882e1ac9757ea8e959a7c
     resource: repo://libs/langchain_v1/langchain/agents/factory.py
   - id: openwiki-source-03e8ca0eebe37feda8566793
     resource: repo://libs/langchain_v1/langchain/agents/middleware/types.py
-generated: { by: "openwiki/0.5.0", at: "2026-12-02T08:22:09.653Z" }
-verified:
-  - by: openwiki/0.5.0
-    at: 2026-12-02T08:22:09.653Z
+generated: { by: "openwiki/0.5.0", at: "2026-12-11T08:19:22.346Z" }
 ---
 
 # Agent Execution: Agentic Loops and State Management
@@ -201,643 +201,484 @@ def create_agent(
 | `model` | Language model | String (e.g., `"openai:gpt-4o"`) or `BaseChatModel` instance |
 | `tools` | Tool functions/schemas | `BaseTool`, callables, or dict schemas; can be empty |
 | `system_prompt` | System instructions | String or `SystemMessage`; prefixed to every model call |
-| `middleware` | Pre/post hooks and wrappers | Ordered list; first = outermost layer |
-| `response_format` | Structured output schema | `ToolStrategy`, `ProviderStrategy`, `AutoStrategy`, or Pydantic class |
-| `state_schema` | Custom state fields | Extends `AgentState` with application state; wins field conflicts |
-| `checkpointer` | Conversation memory | Saves state per thread; enables resumption |
-| `store` | Cross-thread persistence | Retrieve context across conversations |
-| `interrupt_before/after` | Human-in-the-loop | Pause before/after named nodes |
-| `debug` | Verbose logging | Prints execution trace (node transitions, state updates) |
-| `name` | Graph name | Used for subagent identification in multi-agent systems |
-| `cache` | Graph-level caching | Cache entire graph outputs |
-| `transformers` | Stream output formatters | Custom `StreamTransformer` factories (after ToolCallTransformer) |
+| `middleware` | Composable interceptors | List of `AgentMiddleware` instances; composed first-to-last |
+| `response_format` | Structured output config | `ToolStrategy`, `ProviderStrategy`, Pydantic model, or dict |
+| `state_schema` | Custom state extension | `TypedDict` subclass of `AgentState`; overrides middleware schemas |
+| `context_schema` | Runtime context type | Type for user-provided context in hooks |
+| `checkpointer` | State persistence | `BaseCheckpointer` for chat memory/checkpoints |
+| `store` | Cross-thread storage | `BaseStore` for persistent data across conversations |
+| `interrupt_before` | Pre-node interrupt | List of node names to interrupt before execution |
+| `interrupt_after` | Post-node interrupt | List of node names to interrupt after execution |
+| `debug` | Verbose logging | Boolean; prints node execution and state transitions |
+| `name` | Graph name | String used for multi-agent systems as subgraph identifier |
+| `cache` | Execution cache | `BaseCache` for caching repeated invocations |
+| `transformers` | Custom transformers | List of `TransformerFactory` callables for stream processing |
 
-## Tool Binding and Execution
+## Graph Construction: Nodes and Edges
 
-### Tool Types
+The factory constructs a StateGraph with entry and exit points determined by middleware:
 
-Tools are bound to the model during agent creation. The factory accepts three formats:
+### Entry Point Determination
 
-1. **BaseTool instances** (preferred):
-   ```python
-   from langchain_core.tools import tool
+The **graph entry point** (runs once at start, before the loop):
+1. If `before_agent` hooks exist → first `before_agent` node
+2. Else if `before_model` hooks exist → first `before_model` node
+3. Else → `model` node
 
-   @tool
-   def search(query: str) -> str:
-       """Search for information."""
-       return f"Results for {query}"
-   
-   agent = create_agent(model="openai:gpt-4o", tools=[search])
-   ```
+The **loop entry point** (where tools loop back to):
+1. If `before_model` hooks exist → first `before_model` node
+2. Else → `model` node
 
-2. **Python callables** (auto-wrapped):
-   ```python
-   def search(query: str) -> str:
-       """Search for information."""
-       return f"Results for {query}"
-   
-   agent = create_agent(model="openai:gpt-4o", tools=[search])
-   ```
+### Exit Point Determination
 
-3. **Dict schemas** (provider built-ins):
-   ```python
-   tools = [
-       {
-           "type": "builtin_text_search",  # Provider-specific
-           "name": "search",
-           "description": "Search for information"
-       }
-   ]
-   agent = create_agent(model="anthropic:claude-opus", tools=tools)
-   ```
+The **exit point** (runs once at end):
+1. If `after_agent` hooks exist → last `after_agent` node
+2. Else → `END`
 
-### Tool Node and Execution Flow
+### Conditional Routing
 
-When tools are provided, `create_agent` constructs a `ToolNode` that:
+The graph uses conditional edges to implement the agentic loop:
 
-1. **Receives**: Model's `AIMessage` with `tool_calls`.
-2. **Matches**: Each call to a registered tool by name.
-3. **Executes**: Tool (sync or async, error handling included).
-4. **Wraps**: Result in `ToolMessage` with tool call ID and name.
-5. **Applies middleware**: `wrap_tool_call` handlers intercept execution.
+**Model → Tools:**
+- Checks for `jump_to` state (priority: 'end' > 'model' > 'tools')
+- Fetches last AIMessage and tool calls
+- Filters to pending tool calls (not yet answered, not structured output tools)
+- If pending calls exist: dispatch as separate tasks via `Send`
+- If structured response generated: terminate
+- If no pending calls but AIMessage has tool_calls: loop back to model (artificial tool messages injected)
+- If no tool calls: terminate
 
-The ToolNode validates that:
-- All tool names referenced by the model are registered.
-- Tools return proper result strings/structured data.
-- Exceptions are caught and returned as error `ToolMessage` objects.
+**Tools → Model/Exit:**
+- Checks if all executed tools have `return_direct=True` → terminate
+- Checks if a structured output tool executed → terminate
+- Otherwise: loop back to `before_model` or model
 
-If a tool call fails during execution, the framework automatically generates an error `ToolMessage` and loops back to the model for recovery.
+**Model → Model** (when no tools but structured output configured):
+- Checks for `jump_to` state
+- If structured response generated: terminate
+- Otherwise: loop back to model (retry)
 
-### Model Binding and Structured Output
+## Middleware Composition and Interception
 
-Before calling the model, `create_agent` binds tools via `model.bind_tools()`:
+Middleware hooks into the agent execution loop at discrete points with well-defined composition semantics:
+
+### Lifecycle Hooks (State Updates)
+
+These hooks run synchronously and can return optional state updates:
+
+- **`before_agent`**: Runs once at graph start, before first model call
+- **`after_agent`**: Runs once at termination, after all tools complete
+- **`before_model`**: Runs before each model invocation (each loop iteration)
+- **`after_model`**: Runs after model returns, before routing decision
+
+Middleware can set `state["jump_to"]` to override routing: `"model"`, `"tools"`, or `"end"`.
+
+### Interception Hooks (Handler Control)
+
+These hooks receive a `handler` callback to execute the wrapped operation:
+
+- **`wrap_model_call(request, handler)`**: Intercepts model execution
+  - Can call `handler(request)` zero or more times (retry)
+  - Can modify request (tools, messages, system prompt, response format)
+  - Can rewrite response (transform AIMessage/output)
+  - Can short-circuit (skip handler entirely)
+  - Returns `ModelResponse`, `AIMessage` (auto-converted), or `ExtendedModelResponse` (with optional `Command`)
+
+- **`wrap_tool_call(request, handler)`**: Intercepts tool execution
+  - Can call `handler(request)` zero or more times (retry)
+  - Can validate arguments before execution
+  - Can mock tools or apply usage limits
+  - Returns `ToolMessage` or `Command`
+
+### Composition Order
+
+Middleware registered first becomes the **outermost layer**:
+- In `wrap_model_call` chain: `[M1, M2, M3]` → M1(M2(M3(model)))
+- Control flows inward through stack: M1 → M2 → M3 → model
+- Results flow outward: model result → M3 → M2 → M1
+
+For node hooks, middleware is chained sequentially:
+- `before_agent`: runs in registration order (M1, M2, M3)
+- `before_model`: runs in registration order
+- `after_model`: runs in reverse registration order (M3, M2, M1)
+- `after_agent`: runs in reverse registration order
+
+### State Schema Merging
+
+When multiple middleware extend `AgentState`:
+
+1. Middleware schemas merged in registration order
+2. User-provided `state_schema` applied last (wins conflicts)
+3. All schemas resolved to single `AgentState` subclass
+4. Example: `[MW1.state_schema, MW2.state_schema, user_schema]`
+
+## Structured Output Handling
+
+The agent supports three strategies for structured responses:
+
+### ProviderStrategy
+
+Uses the model's native structured output API (e.g., OpenAI's JSON mode):
 
 ```python
-bound_model = model.bind_tools(
-    final_tools,
-    tool_choice=tool_choice,  # "any", "required", specific name, or None
-    **model_settings
+response_format = ProviderStrategy(schema=MySchema)
+agent = create_agent(
+    model="openai:gpt-4-turbo",
+    response_format=response_format,
+    ...
 )
 ```
 
-**Structured output** (when `response_format` is configured) adds special behavior:
+The model handles parsing directly; the agent terminates after a successful response.
 
-- **ProviderStrategy**: Uses the model's native structured output API (e.g., OpenAI's response_format).
-- **ToolStrategy**: Creates pseudo-tools for each schema; model calls the tool to return structured data.
-- **AutoStrategy**: Auto-detects the best strategy based on model capabilities.
+### ToolStrategy
 
-When ToolStrategy is used, the agent automatically:
-1. Adds structured tools to the model's tool list.
-2. Executes the tool call to parse the schema.
-3. Stores the parsed result in `state["structured_response"]`.
-4. Routes to termination (not looping back for more tools).
-
-## Middleware: Hooks and Wrappers
-
-Middleware instances allow customization at every stage of agent execution. They inherit from `AgentMiddleware` and implement any combination of hooks and wrappers.
-
-### Hook-Based Middleware (Node Hooks)
-
-Node hooks are called at specific points in the execution flow, returning state updates:
+Creates pseudo-tools to represent schema fields, forcing the model to call a tool:
 
 ```python
-class MyMiddleware(AgentMiddleware):
-    def before_agent(self, state: AgentState, runtime: Runtime) -> dict[str, Any] | None:
-        """Called once before agent execution starts."""
-        # Inject initial state, validate inputs, etc.
-        return {"custom_field": "value"}
-    
-    def after_agent(self, state: AgentState, runtime: Runtime) -> dict[str, Any] | None:
-        """Called once after agent execution completes."""
-        # Log final state, cleanup, etc.
-        return None
-    
-    def before_model(self, state: AgentState, runtime: Runtime) -> dict[str, Any] | None:
-        """Called before each model invocation (runs in loop)."""
-        # Modify messages, set tool constraints, etc.
-        return None
-    
-    def after_model(self, state: AgentState, runtime: Runtime) -> dict[str, Any] | None:
-        """Called after each model invocation (runs in loop)."""
-        # Validate model output, log decisions, etc.
-        return None
+response_format = ToolStrategy(schema=MySchema)
+agent = create_agent(
+    model="anthropic:claude-3-sonnet",
+    response_format=response_format,
+    ...
+)
 ```
 
-**Routing via `jump_to`:**
-Hooks can set `state["jump_to"]` to alter the execution flow:
-- `"model"`: Jump to model node (skip tools, loop back).
-- `"tools"`: Jump to tools node (execute tools).
-- `"end"`: Skip to agent termination.
+The agent routes to tool execution when the structured output tool is called, then terminates immediately after parsing.
 
-### Wrapper-Based Middleware (Handler Wraps)
+### AutoStrategy
 
-Wrappers intercept and control core operations by wrapping handler callbacks. Each wrapper receives a `handler` callable that executes the next layer.
-
-#### `wrap_model_call` – Model Retry and Caching
+Auto-detects the best strategy based on model capabilities:
 
 ```python
-from langchain.agents import ModelRequest, ModelResponse, AgentMiddleware
-
-class RetryMiddleware(AgentMiddleware):
-    def wrap_model_call(self, request: ModelRequest, handler):
-        """Retry model call up to 3 times on error."""
-        for attempt in range(3):
-            try:
-                response = handler(request)  # Call the model
-                return response
-            except Exception as e:
-                if attempt == 2:
-                    raise
-                print(f"Attempt {attempt + 1} failed: {e}")
+agent = create_agent(
+    model="openai:gpt-4o",
+    response_format=MySchema,  # Raw schema wrapped in AutoStrategy
+    ...
+)
 ```
 
-`wrap_model_call` can:
-- **Retry** on transient errors (exponential backoff).
-- **Cache** responses by request hash.
-- **Fallback** to a different model.
-- **Modify request** (tools, system message, model settings) via `request.override()`.
-- **Rewrite response** (transform AI message content).
-- **Short-circuit** by not calling the handler (return cached result).
+For auto-detection: if model supports `ProviderStrategy`, use it; otherwise fall back to `ToolStrategy`.
 
-**Return types:**
-- `ModelResponse`: Full response with messages and optional structured output.
-- `AIMessage`: Simplified response (auto-converted to `ModelResponse`).
-- `ExtendedModelResponse`: Response + `Command` for additional state updates.
+## Error Handling and Recovery
 
-#### `wrap_tool_call` – Tool Validation and Retry
+### Invalid Tool Calls
 
-```python
-class ToolRetryMiddleware(AgentMiddleware):
-    def wrap_tool_call(self, request, handler):
-        """Retry tool execution if result is invalid."""
-        for attempt in range(2):
-            result = handler(request)  # Execute the tool
-            if self._is_valid(result):
-                return result
-        return result
-    
-    def _is_valid(self, result):
-        # Custom validation logic
-        return "error" not in result.content.lower()
-```
+If the model generates invalid tool calls (bad arguments or unknown tool names), the agent:
 
-`wrap_tool_call` can:
-- **Validate** tool arguments before execution.
-- **Retry** on errors or invalid outputs.
-- **Monitor** tool usage and cost.
-- **Modify calls** (transform arguments, inject context).
-- **Mock** tools for testing.
+1. Patches messages with error `ToolMessage` objects before retrying
+2. Loops back to the model with error context
+3. Middleware can intercept via `wrap_model_call` or `after_model` hooks
 
-**Return types:**
-- `ToolMessage`: Tool execution result.
-- `Command`: Route to a different node or update state.
+Invalid calls never reach the tool execution layer.
 
-### Middleware Composition and Ordering
+### Tool Execution Errors
 
-Middleware is applied in **first-in, outermost** order:
+If a tool raises an exception:
+
+1. `ToolNode` catches the exception
+2. Returns `ToolMessage` with status='error' and error message
+3. Agent loops back to model with error context
+4. Middleware `wrap_tool_call` can intercept for custom error handling
+
+### Structured Output Validation
+
+If structured output parsing fails:
+
+1. Agent catches `StructuredOutputValidationError`
+2. If retry configured: injects error message, loops back to model
+3. If no retry: raises exception and terminates
+
+## Execution Modes
+
+The returned `CompiledStateGraph` supports multiple execution patterns:
+
+### Synchronous
 
 ```python
-middleware = [CacheMiddleware(), RetryMiddleware(), LoggingMiddleware()]
-agent = create_agent(model="openai:gpt-4o", tools=[...], middleware=middleware)
-```
-
-**Execution order for `wrap_model_call`:**
-- Request: `CacheMiddleware` → `RetryMiddleware` → `LoggingMiddleware` → actual model
-- Response: actual model → `LoggingMiddleware` → `RetryMiddleware` → `CacheMiddleware`
-
-**State schema composition:**
-Middleware state schemas are merged in order: `middleware[0].state_schema`, `middleware[1].state_schema`, ..., then `agent.state_schema` (if provided). The agent's explicit `state_schema` always wins field conflicts, allowing users to override middleware annotations.
-
-**Node hook ordering:**
-Node hooks are registered individually per middleware. First middleware's before_agent runs first, last middleware's after_agent runs last. The graph chains them into a sequence using graph edges.
-
-## Agent Execution Flow
-
-### Synchronous vs. Asynchronous
-
-`create_agent` returns a compiled graph that supports both sync and async execution:
-
-```python
-# Synchronous
-result = agent.invoke({"messages": [...]})
-
-# Asynchronous
-result = await agent.ainvoke({"messages": [...]})
-
-# Streaming (sync)
-for chunk in agent.stream({"messages": [...]}, stream_mode="updates"):
-    print(chunk)
-
-# Streaming (async)
-async for chunk in agent.astream({"messages": [...]}):
-    print(chunk)
-```
-
-The graph automatically chooses sync or async based on the execution context. If a middleware implements only async (`awrap_model_call`) and is invoked synchronously, it raises `NotImplementedError`. Provide both implementations for maximum compatibility.
-
-### Detailed Execution Steps
-
-1. **Initialization** (`before_agent`):
-   - Middleware `before_agent` hooks run once in order, allowing setup and state injection.
-   - State updates are merged using reducers (e.g., `add_messages` for messages).
-
-2. **Loop iteration**:
-   - **before_model**: Hooks run in order, allowing message filtering, tool narrowing, etc.
-   - **model**: Model is called with current messages + system prompt + bound tools, wrapped by middleware handlers.
-   - **after_model**: Hooks run in reverse order for logging, validation, or routing overrides.
-
-3. **Routing decision**:
-   - If `state["jump_to"]` is set: Use it to route to target node.
-   - Else if `AIMessage` has `tool_calls` and no structured output: Route to tools node.
-   - Else if structured output tool call present: Route to tools (will be executed).
-   - Else if no tool calls and no structured output: Route to termination.
-
-4. **Tool execution** (if routed to tools):
-   - Each tool call is matched to a registered tool.
-   - `wrap_tool_call` middleware intercepts execution (outer-first).
-   - Tool result is wrapped in a `ToolMessage`.
-   - Routing: If any tool has `return_direct=True` or structured output was produced: skip tools loop, go to termination.
-   - Otherwise: Loop back to `before_model`.
-
-5. **Termination** (`after_agent`):
-   - Middleware `after_agent` hooks run once in reverse order for cleanup, logging, or final state updates.
-   - Graph returns the final state (messages + optional structured response).
-
-## Loop Control: Max Iterations and Stopping Criteria
-
-### Max Iterations
-
-The agent loop has a default recursion limit of 9,999 iterations to prevent infinite loops. You can configure this per invocation:
-
-```python
+# Single invocation
 result = agent.invoke(
-    {"messages": [...]},
-    config={"recursion_limit": 100}  # Custom limit
+    {"messages": [{"role": "user", "content": "..."}]},
+    config={"recursion_limit": 25}
 )
+
+# Streaming updates
+for chunk in agent.stream(
+    {"messages": [...]},
+    stream_mode="updates"  # or "values", "debug"
+):
+    print(chunk)
 ```
 
-### Stopping Criteria
-
-The agent stops under these conditions:
-
-1. **No tool calls**: Model returns `AIMessage` with empty `tool_calls` list.
-2. **Structured output complete**: A `ToolStrategy` structured tool was executed successfully.
-3. **return_direct flag**: A tool with `return_direct=True` completes.
-4. **jump_to == "end"**: Middleware explicitly routes to termination.
-5. **Recursion limit exceeded**: Graph hits configured recursion limit.
-
-## Observability: Tracing and Callbacks
-
-### LangSmith Integration
-
-All agent execution is automatically traced to LangSmith (if configured). Traces capture:
-
-- **Model node invocations** (with tool bindings and system prompt).
-- **Middleware hooks** (before/after execution points).
-- **wrap_model_call and wrap_tool_call** interceptions (request/response details).
-- **Tool executions** (with arguments, results, and errors).
-- **State transitions** (messages, structured response, routing decisions).
-
-Traces are scoped hierarchically: outer middleware wraps inner, showing composition visually.
-
-### Trace Policy and Privacy
-
-Middleware can configure trace privacy via `trace_policy`:
+### Asynchronous
 
 ```python
-from langgraph.types import TracePolicy, omit_payload
+# Async single invocation
+result = await agent.ainvoke(
+    {"messages": [...]},
+    config={"recursion_limit": 25}
+)
 
-class MyMiddleware(AgentMiddleware):
-    trace_policy = TracePolicy(process_inputs=omit_payload)  # Hide sensitive inputs
+# Async streaming
+async for chunk in agent.astream(
+    {"messages": [...]},
+    stream_mode="updates"
+):
+    print(chunk)
 ```
 
-This allows middleware to drop message payloads while keeping timing and span structure.
-
-### Debug Mode
-
-Enable verbose logging to stdout:
+### Stateful (with Checkpointer)
 
 ```python
 agent = create_agent(
     model="openai:gpt-4o",
     tools=[...],
-    debug=True
+    checkpointer=checkpointer,  # Persists state to disk/db
 )
 
-result = agent.invoke({"messages": [...]})
-# Prints: node transitions, state updates, execution trace
+# Resume from checkpoint
+result = agent.invoke(
+    {"messages": [...]},
+    config={"configurable": {"thread_id": "user-123"}}
+)
 ```
 
-Debug output shows:
-- Each node invocation.
-- State updates at each step.
-- Tool calls and results.
-- Routing decisions.
+## Observability and Tracing
 
-### State Inspection
+### Automatic Tracing to LangSmith
 
-Access the runtime context in middleware hooks:
+The agent automatically traces:
+- Model invocations (input tokens, output tokens, latency)
+- Middleware hooks (before_model, after_model, before_agent, after_agent)
+- Interception handlers (wrap_model_call, wrap_tool_call)
+- Tool executions (tool name, arguments, result, duration)
+- State transitions (state deltas, messages added)
+- Control flow (routing decisions, conditional edge decisions)
+
+### Trace Policy
+
+Middleware can configure trace visibility:
 
 ```python
-class ObservableMiddleware(AgentMiddleware):
-    def before_model(self, state: AgentState, runtime: Runtime) -> dict[str, Any] | None:
-        # runtime.config contains execution configuration
-        # runtime.step_number shows iteration count
-        print(f"Step {runtime.step_number}: {len(state['messages'])} messages")
-        return None
+class MyMiddleware(AgentMiddleware):
+    trace_policy = TracePolicy.INTERNAL  # or EXTERNAL, ALWAYS
+```
+
+- `EXTERNAL`: Visible to end users (default for public tools)
+- `INTERNAL`: Hidden from end users (defaults for internal tools)
+- `ALWAYS`: Always visible (defaults for structured output)
+
+### Debug Mode
+
+Enable verbose logging for local development:
+
+```python
+agent = create_agent(
+    model="openai:gpt-4o",
+    tools=[...],
+    debug=True  # Prints node execution, state changes, routing decisions
+)
+```
+
+### Runtime Inspection
+
+Middleware hooks receive a `Runtime[ContextT]` object for inspection:
+
+```python
+def before_model(self, state: AgentState, runtime: Runtime[ContextT]) -> dict | None:
+    # Access runtime context
+    context = runtime.context
+    
+    # Get state snapshots
+    latest_state = runtime.state
+    
+    # Custom logging
+    runtime.log(f"Before model invocation")
+    
+    return None  # No state updates
 ```
 
 ## Common Middleware Patterns
 
-### Pattern 1: Tool Selection and Routing
-
-Narrow the tools available to the model based on context:
+### Retry with Exponential Backoff
 
 ```python
-from langchain.agents import AgentMiddleware, ModelRequest
-
-class ContextualToolSelector(AgentMiddleware):
-    def before_model(self, state, runtime):
-        # Narrow tools based on conversation context
-        user_level = state.get("user_level", "basic")
-        if user_level == "admin":
-            # Admin has access to all tools
-            pass
-        else:
-            # Regular users see subset
-            pass
-        return None
-    
-    def wrap_model_call(self, request: ModelRequest, handler):
-        # Filter tools dynamically
-        advanced_tools = [t for t in request.tools if "admin" not in t.name]
-        request = request.override(tools=advanced_tools)
-        return handler(request)
-```
-
-### Pattern 2: Retry and Error Recovery
-
-Implement exponential backoff or fallback strategies:
-
-```python
-import asyncio
-from langchain.agents import AgentMiddleware, ModelRequest, ModelResponse
-from langchain_core.messages import AIMessage
-
-class SmartRetryMiddleware(AgentMiddleware):
-    async def awrap_model_call(self, request: ModelRequest, handler):
-        backoff = 1
+class RetryMiddleware(AgentMiddleware):
+    def wrap_model_call(self, request, handler):
         for attempt in range(3):
             try:
-                return await handler(request)
+                return handler(request)
             except Exception as e:
                 if attempt < 2:
-                    await asyncio.sleep(backoff)
-                    backoff *= 2
+                    time.sleep(2 ** attempt)
                 else:
-                    # Fallback: return safe response
-                    return ModelResponse(
-                        result=[AIMessage(content="I encountered an error. Please try again.")]
-                    )
+                    raise
 ```
 
-### Pattern 3: Output Formatting and Validation
-
-Post-process model responses to ensure compliance:
+### Human-in-the-Loop Approval
 
 ```python
-from langchain.agents import AgentMiddleware, ModelResponse
-from langchain_core.messages import AIMessage
-
-class OutputFormatterMiddleware(AgentMiddleware):
-    def wrap_model_call(self, request, handler):
-        response = handler(request)
-        # Ensure response is ModelResponse
-        if isinstance(response, AIMessage):
-            response = ModelResponse(result=[response])
-        
-        # Post-process AI message
-        ai_msg = response.result[0]
-        formatted_content = f"Response: {ai_msg.content}"
-        return ModelResponse(
-            result=[AIMessage(content=formatted_content, tool_calls=ai_msg.tool_calls)],
-            structured_response=response.structured_response
-        )
-```
-
-### Pattern 4: Tool Error Handling and Fallback
-
-Handle tool execution failures gracefully:
-
-```python
-from langchain.agents import AgentMiddleware
-from langchain_core.messages import ToolMessage
-
-class ToolErrorHandlerMiddleware(AgentMiddleware):
-    def wrap_tool_call(self, request, handler):
-        try:
-            return handler(request)
-        except Exception as e:
-            # Return error message instead of crashing
-            return ToolMessage(
-                content=f"Tool error: {str(e)}. Please retry or use a different tool.",
-                tool_call_id=request.tool_call["id"],
-                name=request.tool_call["name"],
-                status="error"
-            )
-```
-
-### Pattern 5: Dynamic Tool Registration
-
-Register tools at runtime based on context:
-
-```python
-from langchain.agents import AgentMiddleware, ModelRequest
-
-class DynamicToolMiddleware(AgentMiddleware):
-    tools = []  # Will be populated at runtime
-    
-    def before_model(self, state, runtime):
-        # Update available tools based on user context
-        user_id = state.get("user_id")
-        if user_id:
-            self.tools = self._load_user_tools(user_id)
+class ApprovalMiddleware(AgentMiddleware):
+    def after_model(self, state, runtime):
+        last_msg = state["messages"][-1]
+        if isinstance(last_msg, AIMessage) and last_msg.tool_calls:
+            approved = input(f"Approve tools: {last_msg.tool_calls}?")
+            if not approved:
+                return {"jump_to": "end"}
         return None
-    
-    def wrap_model_call(self, request: ModelRequest, handler):
-        # Add dynamic tools to request
-        all_tools = list(request.tools) + self.tools
-        request = request.override(tools=all_tools)
+```
+
+### Tool Call Validation
+
+```python
+class ValidationMiddleware(AgentMiddleware):
+    def wrap_tool_call(self, request, handler):
+        # Validate before execution
+        if request.tool_name == "dangerous_tool":
+            if not request.arguments.get("safety_check"):
+                raise ValueError("Safety check required")
+        
         return handler(request)
 ```
 
-### Pattern 6: Structured Output with Fallback
-
-Handle both provider-native and tool-based structured output:
+### Request Transformation
 
 ```python
-from langchain.agents import AgentMiddleware, ModelRequest
-from langchain.agents.structured_output import ProviderStrategy, ToolStrategy
+class TransformMiddleware(AgentMiddleware):
+    def wrap_model_call(self, request, handler):
+        # Modify request
+        new_request = request.override(
+            system_message=SystemMessage(
+                content="Always be concise"
+            )
+        )
+        return handler(new_request)
+```
 
-class StructuredOutputMiddleware(AgentMiddleware):
-    def wrap_model_call(self, request: ModelRequest, handler):
-        # Try provider strategy first
-        if request.response_format:
+## Implementation Details
+
+### Model Response Handling
+
+The model node handles three types of responses:
+
+1. **AIMessage with tool_calls**: Routes to tools node (or terminates if `jump_to="end"`)
+2. **AIMessage without tool_calls**: Terminates
+3. **Provider strategy response**: Parses and returns structured_response
+
+Invalid tool calls are patched before routing.
+
+### Tool Node Dispatch
+
+The tools node dispatches tool calls as independent tasks:
+
+```python
+# Each tool call runs as its own task via Send
+for tool_call in pending_tool_calls:
+    Send("tools", [tool_call])
+```
+
+This allows:
+- Parallel execution of multiple tool calls
+- Independent error handling per tool
+- Interrupt handling at tool granularity
+
+### Jump-To Resolution
+
+Middleware `jump_to` directives are resolved at each routing point:
+
+- `jump_to="model"` → routes to loop_entry_node (before_model or model)
+- `jump_to="end"` → routes to exit_node (after_agent or END)
+- `jump_to="tools"` → dispatches pending tool calls; if none, falls through to default routing
+
+A tool call is pending when no ToolMessage answers it yet, allowing middleware to filter already-answered calls.
+
+## Edge Cases and Gotchas
+
+### Dynamic Tool Addition
+
+If middleware adds tools via `wrap_model_call` without `wrap_tool_call`:
+- If no `wrap_tool_call` defined: raises `ValueError` (DYNAMIC_TOOL_ERROR)
+- **Solution**: either register tools upfront, implement `wrap_tool_call`, or use dict provider tools
+
+### Structured Output with No Tools
+
+If `response_format` is configured but no tools are provided:
+- Agent creates a model-to-model loop (no tools node)
+- Loops until structured response generated
+- Uses `_make_model_to_model_edge` routing
+
+### Middleware Async/Sync Mismatch
+
+If middleware implements only async (e.g., `awrap_model_call`) but invoked synchronously:
+- Raises `NotImplementedError`
+- **Solution**: implement both sync and async methods
+
+### Message Clearing
+
+If middleware clears `state["messages"]`:
+- Routing edges detect no AIMessage and exit loop
+- State returned with empty messages
+- **Prevention**: only clear if intentional termination desired
+
+## Example: Weather Agent with Retry Middleware
+
+```python
+from langchain.agents import create_agent
+from langchain.agents.middleware import AgentMiddleware
+from langchain_openai import ChatOpenAI
+import anthropic_tools
+
+def get_weather(location: str) -> str:
+    """Get current weather for a location."""
+    return f"Sunny, 72°F in {location}"
+
+def get_forecast(location: str, days: int) -> str:
+    """Get weather forecast."""
+    return f"{days}-day forecast for {location}"
+
+class RetryMiddleware(AgentMiddleware):
+    """Retry model on specific errors up to 3 times."""
+    
+    def wrap_model_call(self, request, handler):
+        for attempt in range(3):
             try:
                 return handler(request)
-            except Exception:
-                # Fall back to tool strategy
-                request = request.override(
-                    response_format=ToolStrategy(schema=request.response_format.schema)
-                )
-                return handler(request)
-        return handler(request)
-```
+            except Exception as e:
+                if attempt < 2 and "rate_limit" in str(e).lower():
+                    import time
+                    time.sleep(2 ** attempt)
+                else:
+                    raise
 
-## Error Handling and Resilience
-
-### Invalid Tool Calls
-
-When a model generates a tool call with:
-- **Malformed arguments** (JSON parse error, missing required fields)
-- **Unknown tool name**
-
-The agent automatically patches these by inserting error `ToolMessage` objects into the message history before retrying the model. This happens during the model invocation phase via `_patch_invalid_tool_calls()`. Middleware can intercept these patched messages via `wrap_model_call` or `after_model` hooks.
-
-### Middleware-Induced Tool Mismatches
-
-If middleware adds tools via `wrap_model_call` but doesn't handle their execution:
-
-```
-ValueError: DYNAMIC_TOOL_ERROR_TEMPLATE
-Unknown tools: [dynamic_tool]
-Registered tools: [...]
-```
-
-**Solutions:**
-1. Register tools upfront via `create_agent(tools=[...])`.
-2. Implement `wrap_tool_call` in the middleware to handle dynamic tools.
-3. Use dict-based tools if the provider natively supports them.
-
-### Async-Sync Context Mismatch
-
-If middleware implements only async (`awrap_model_call`) but the agent is invoked synchronously:
-
-```
-NotImplementedError: Asynchronous implementation of awrap_model_call is not available.
-```
-
-**Solutions:**
-1. Implement both `wrap_model_call` and `awrap_model_call`.
-2. Use decorators: `@wrap_model_call` for sync, then adapt for async.
-3. Invoke the agent asynchronously: `agent.ainvoke()` or `agent.astream()`.
-
-### Tool Execution Errors
-
-Tool execution errors are caught and returned as `ToolMessage` with `status="error"`. The agent loops back to the model with the error message, allowing it to recover or try a different tool.
-
-## Practical Example: Multi-Tool Planner Agent
-
-```python
-from langchain.agents import create_agent, AgentMiddleware, ModelRequest, ModelResponse
-from langchain_core.tools import tool
-from langchain_core.messages import AIMessage, HumanMessage
-from langchain_openai import ChatOpenAI
-
-# Define tools
-@tool
-def search(query: str) -> str:
-    """Search the web."""
-    return f"Results for: {query}"
-
-@tool
-def calculate(expr: str) -> str:
-    """Evaluate a math expression."""
-    return str(eval(expr))
-
-# Middleware for planning
-class PlannerMiddleware(AgentMiddleware):
-    def before_agent(self, state, runtime):
-        # Inject a planning step at the start
-        plan_request = HumanMessage(
-            content="First, make a plan for how to solve this problem. Then execute it."
-        )
-        return {"messages": [plan_request]}
-
-# Create agent
 agent = create_agent(
-    model=ChatOpenAI(model="gpt-4o"),
-    tools=[search, calculate],
-    system_prompt="You are a helpful assistant with access to search and math tools.",
-    middleware=[PlannerMiddleware()],
-    debug=True
+    model="openai:gpt-4o",
+    tools=[get_weather, get_forecast],
+    middleware=[RetryMiddleware()],
+    system_prompt="You are a helpful weather assistant. Use available tools to get current weather and forecasts.",
 )
 
-# Run
+# Invoke
 result = agent.invoke({
-    "messages": [{"role": "user", "content": "What is the population of France times 2?"}]
+    "messages": [{"role": "user", "content": "What's the weather in San Francisco?"}]
 })
 
-print(result["messages"][-1].content)
+# Stream
+for chunk in agent.stream(
+    {"messages": [{"role": "user", "content": "Get me a 5-day forecast for Seattle"}]},
+    stream_mode="updates"
+):
+    print(chunk)
 ```
 
-## Performance and Scaling
+## Summary
 
-### Checkpointing for Resumption
+Agent execution in LangChain follows a structured, composable pattern:
 
-Store agent state per conversation thread to enable pausing and resuming:
+1. **Initialization**: Factory builds StateGraph with middleware-driven node and edge construction
+2. **Loop**: Model invokes → routes conditionally → tools execute → routes back or terminates
+3. **Middleware**: First-registered becomes outermost layer; hooks compose automatically
+4. **Termination**: Explicit routing (jump_to), tool return_direct, structured output, or no tool calls
+5. **State**: Messages accumulate via add_messages reducer; jump_to ephemeral; structured_response optional
+6. **Observability**: Automatic tracing to LangSmith, debug mode for development, runtime context for inspection
 
-```python
-from langgraph.checkpoint.memory import MemorySaver
-
-agent = create_agent(
-    model="openai:gpt-4o",
-    tools=[...],
-    checkpointer=MemorySaver()
-)
-
-# First invocation
-thread = {"configurable": {"thread_id": "user_123"}}
-result = agent.invoke({"messages": [...]}, thread)
-
-# Resume later
-result2 = agent.invoke({"messages": [...]}, thread)  # Resumes from saved state
-```
-
-### Cross-Thread Persistence
-
-Store data accessible across multiple conversations:
-
-```python
-from langgraph.store.memory import InMemoryStore
-
-agent = create_agent(
-    model="openai:gpt-4o",
-    tools=[...],
-    store=InMemoryStore()
-)
-
-# Middleware can query the store
-class ContextMiddleware(AgentMiddleware):
-    def before_model(self, state, runtime):
-        # Load user context from store
-        user_id = state.get("user_id")
-        if user_id and runtime.store:
-            context = runtime.store.get("user_context", user_id)
-            # Use context to shape model behavior
-        return None
-```
-
-### Resource Limits and Timeouts
-
-Configure execution constraints:
-
-```python
-result = agent.invoke(
-    {"messages": [...]},
-    config={
-        "recursion_limit": 10,  # Max loop iterations
-        "timeout": 30.0,        # Timeout in seconds
-    }
-)
-```
+The architecture prioritizes extensibility, composability, and observability while maintaining a simple mental model for users: agents invoke models, execute tools, loop until done.

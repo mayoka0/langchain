@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d77a3b129c3438d7ef1f0426b8871abff9f3530882d5b6f7393bf3e83c2aaf66",
+  "pageVersion": "sha256:d7ab7ed388eb813c85f409c14c2ed4d77e39caf30a1e1a1ccebe0096cdb04bfe",
   "claims": [
     {
       "id": "claim_f1104a8334664647842619daa7f61e83",
@@ -22,15 +22,19 @@
     },
     {
       "id": "claim_21382a8c8fa74dacbcb4b06374c71476",
-      "statement": "OpenAI API key resolution follows a priority order: (1) explicit api_key parameter (string or callable), (2) environment variable OPENAI_API_KEY (read at init time), (3) LangSmith Gateway when LANGSMITH_GATEWAY is set (uses LANGSMITH_API_KEY or LANGSMITH_GATEWAY_API_KEY); sync and async API keys are resolved separately to support callable keys that differ between sync/async contexts.",
+      "statement": "OpenAI API key resolution follows a priority order: (1) explicit api_key parameter (string or callable), (2) environment variable OPENAI_API_KEY (read at init time), (3) LangSmith Gateway when LANGSMITH_GATEWAY is set (uses LANGSMITH_API_KEY or LANGSMITH_GATEWAY_API_KEY); sync and async API keys are resolved separately via _resolve_sync_and_async_api_keys() to support callable keys that differ between sync/async contexts.",
       "evidence": [
         {
-          "resource": "repo://libs/partners/openai/langchain_openai/chat_models/base.py#L1407-L1465",
-          "version": "repo-lines-v1:sha256:6a5eb3353db8729c5678a2afe19f62c4a92b1c5e6ec65281d743a7a5ad3d6eb3:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlZjFjZGQwZjU3NDMzY2U1MDc3OTA3MjJlMmY1MWQ5NzM1NmNiZmZhN2IyNGRkN2NhMTM0NDgzMmQ0ZTUyNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDMyZTk2NGQwOTMyMzUxZTVkMTg1MjY5MjgxYjE3MWEzYTA5YjA4YjI4NmU2NjFlYTQ3MDMyM2M4MmViNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiYTk0MWQzYmU3NTBlNmViMGY3ZDE1ZTAxNjgyYmFiMGZiNGRiZjEwZmNhZmUzODRlN2QzYzQ0ZjJmYzdlOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwNjMwYTZiYzQzNTZiN2I4NzgxNTc0YjQ4Njg3YjE0YmM0OTdhMzg3MzI5Y2JhYjgzYjYzNTMwYmY0ZjJlYzUifQ"
+          "resource": "repo://libs/partners/openai/langchain_openai/chat_models/_client_utils.py#L548-L575",
+          "version": "repo-lines-v1:sha256:4f62937a81a2f1a2407ac6d8b761955f67771307d6edb0463cd932d94d46d3d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNTY5NDcyNDUyMzExYmY4NmQxNjM3MWM4MjRjZTNkNDA2ZDcxN2E4YjdjYWY0Y2E5ZDgyMDIzY2YyNTBhNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxYzIwZjAzYzc1NGVjNmU2M2JjZTEzMWQ1ZmZmZDg1YzdjOTk0NjNjNDZmZWZiN2I1MjM0NzMzMmNhZjYwYTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1NGI1MGM4NGJkYTk1MWIzYjkyNTYxODVjM2I4ZmY2NWUxMTE3NjM5YTcxYjJkOWQ1YmYyMzY2MDJlMGE2YWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiZDk5YTgwMzA1OTIwNWFlMWUyMDgyNDRhODMxYmYwODExMjdjNTRmN2MwYmRhMmY4MmU0ZmY0MGVkOTNkOGIifQ"
         },
         {
-          "resource": "repo://libs/partners/openai/langchain_openai/chat_models/base.py#L814-L864",
-          "version": "repo-lines-v1:sha256:bf96495a283eac05f6522d00a63dff41926406e63dcdc52005a9e1bffc487d9f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0NWZkNDk1ZWU5OWQ1OWFkN2VlNWNlNjc3NzY4NTA2OWZlYzJiMzFlN2VlOWI0ZjlhMjA2M2RlMWRkNjFhNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2YTcxNTI1NzJlZTg0ZjEwOTA2Yzc0YjlmMmE5MjQzNGRkYWIwZTNjNDI4MTNiMDRlNTk3ZWZjZWM5NTFiMjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4YzBjYzA4MjViNjY2MWI1ZmM0YWE1MjQ5NmJhOGM5ODIxNTY3MzFiNTM2NTBlYjhiYTYxYmRmNjI2ZmNlNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyNjAzZjZjNDViZmIxODk0YWE5ZWMzY2U4MDJhMTNlMDA5YzcyNDgyMzZmOWIxMzdjMTNiODFjZmQ1NGNmYmUifQ"
+          "resource": "repo://libs/partners/openai/langchain_openai/chat_models/base.py#L1407-L1437",
+          "version": "repo-lines-v1:sha256:53b1aa5bdcce24d6da13312962e7b34db97824829e860c929ee90188dfc876be:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1NWQzZjRmNmJlNzRjOTY4MjViZmUxZTVkZGZjMTk2MjI1ZWRlZTBiM2FkZDU4YzYzMjhjMTQ4YWNiNmUyMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYWEzNzA3NGNkY2ZmMmU2MzY0ZWQ3MDhhZjk4MDBlMjI0YmQzMDUxMzc0ZmNmMTI4YzZlNDg3MjM3ODc0YzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxZjliNjc5ZDFhZjI0N2FkMTRlNjQ1NGRlMDAxZDdhZTg1Y2NiMTllNzk5ZDJhMzE0Mjg5OWI2MDkxNjE4NTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhYzdiOTg0YTIyZWFjMWViYTcyNmQyZTliNzI2ZGVlY2EwZjViN2ExZDBhYTM1MDY3M2ZkMDhiMGFmZGQwZjMifQ"
+        },
+        {
+          "resource": "repo://libs/partners/openai/langchain_openai/chat_models/base.py#L1476-L1523",
+          "version": "repo-lines-v1:sha256:843f06ef3fb3ffcdf5b011bfcbcb587061ea7b25cc217f5d52f6460a9d30ad79:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxODNkMGJlOGYzMWVmMTc5NDkzOGUyNGVhNDk1ZmZlYWFjZTJlNTk1NjU5NjJmYTdmMjg5Zjk2YTkwZTcxNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDMyZTk2NGQwOTMyMzUxZTVkMTg1MjY5MjgxYjE3MWEzYTA5YjA4YjI4NmU2NjFlYTQ3MDMyM2M4MmViNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljMjc3NWU3OWIzZDVkODUwOTg5NjZiOTEwNmYxZmNmZGE1ODg2Mjk0ODljZjU4ZDgxOWZjMzk3ZTFhNjZhM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwNjMwYTZiYzQzNTZiN2I4NzgxNTc0YjQ4Njg3YjE0YmM0OTdhMzg3MzI5Y2JhYjgzYjYzNTMwYmY0ZjJlYzUifQ"
         }
       ]
     },
@@ -67,8 +71,8 @@
       "statement": "bind_tools() converts tools to OpenAI function schemas via convert_to_openai_tool() from langchain_core; supports Pydantic models, functions, BaseTool instances, and dicts; generates OpenAI-format function definitions with type, description, and parameters; handles tool_choice for model control (forcing specific tools, requiring any tool, or disabling tools) and parallel_tool_calls to enable/disable concurrent invocations; requires strict=True when response_format is provided in Chat Completions API.",
       "evidence": [
         {
-          "resource": "repo://libs/partners/openai/langchain_openai/chat_models/base.py#L2507-L2614",
-          "version": "repo-lines-v1:sha256:e70e182b4ac97dbb31781e62b73610acaac7835e375a22824a9110daca3e7945:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMTg1NGIwNDY5MTdlM2FiMmFkMDI5ZTBlZWFlN2Y5MWQwYmUzZDY5MDE0YmI2MjdhYWRkZWYyZTY5ZDM4ODJkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxMjA4ZTliMjUzOTRiM2I0YWY1MDgyODIxYWE2MjM5MTgyZjRhMTdlYzc0MTFhOGY0MzZlNTEyYTY2ZmU0YWFjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1MDg4MDFjYjgwMGUyZjIwMzc0ZDM5YTEzNzZjODU0ZGJlYTIzMGNlMGQ1YWM1ZGIyMDBlMWFjMjdkYjZjYTc3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1YTE0MTYxZjkzYTAyZjM1OWJkODA1ZmViNGI4OTZjNGYxMWVhYjRjNWY3ODQwNmZkY2Y5OTdjZWRjNjdjMmRiIn0"
+          "resource": "repo://libs/partners/openai/langchain_openai/chat_models/base.py#L2633-L2743",
+          "version": "repo-lines-v1:sha256:720865bc0214195b321a56c0f01b67dc23115c4bd228836d5dcf0d12f451adfa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMTg1NGIwNDY5MTdlM2FiMmFkMDI5ZTBlZWFlN2Y5MWQwYmUzZDY5MDE0YmI2MjdhYWRkZWYyZTY5ZDM4ODJkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxMjA4ZTliMjUzOTRiM2I0YWY1MDgyODIxYWE2MjM5MTgyZjRhMTdlYzc0MTFhOGY0MzZlNTEyYTY2ZmU0YWFjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1MDg4MDFjYjgwMGUyZjIwMzc0ZDM5YTEzNzZjODU0ZGJlYTIzMGNlMGQ1YWM1ZGIyMDBlMWFjMjdkYjZjYTc3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1YTE0MTYxZjkzYTAyZjM1OWJkODA1ZmViNGI4OTZjNGYxMWVhYjRjNWY3ODQwNmZkY2Y5OTdjZWRjNjdjMmRiIn0"
         }
       ]
     },
@@ -102,19 +106,19 @@
     },
     {
       "id": "claim_20be828f848f4a75898f44017537a350",
-      "statement": "ChatOpenAI and BaseChatOpenAI route requests between Chat Completions API (/v1/chat/completions) and Responses API (/v1/responses) based on model name, explicit use_responses_api parameter, and presence of advanced parameters (reasoning, context_management, include, truncation, store); Responses API is preferred for GPT-5+ series and models with features Chat Completions doesn't support; routing logic is in _use_responses_api() and _get_request_payload().",
+      "statement": "ChatOpenAI and BaseChatOpenAI route requests between Chat Completions API (/v1/chat/completions) and Responses API (/v1/responses) based on model name, explicit use_responses_api parameter, and presence of advanced parameters (reasoning, context_management, include, truncation, previous_response_id); Responses API is preferred for GPT-5+/GPT-6 series and models with features Chat Completions doesn't support; routing logic is in _use_responses_api() and _get_request_payload().",
       "evidence": [
         {
-          "resource": "repo://libs/partners/openai/langchain_openai/chat_models/base.py#L2031-L2060",
-          "version": "repo-lines-v1:sha256:a520b5bb3ccfe5aee6f530578f2f5b4e4d1a57482541736052b7a8fceefb3192:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NWZkNDZkNzMyOTkxYTk1ZTA0NGJhYmYzM2M3MDc4NWJjMmEzZWVkYzRmYWUzODY5NGZkYWUzYWE3NTc2ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmMjM0N2NmYWEyYzE1NGI2MmUzZjdkM2M0OWFkNTMyODQ5OWZhNTIxNGYyYWY3ZTM1MjQ2ODk3MTcxOTUwMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwZTlhZTI5MmQwMmQ0ZmRkMGU0YjRiZTUxMDlhMTY2ODdlMDE2MmMxYzRlOTk0N2Y3MDlhYjkxNTNiNTk0ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0YjA4ODA3ZTU5ZDI3MmQyNzBlOTcyMzcyOTkxOGMzM2RiZmY3MDAxYzNlNTQ1MTcxMDUxNzAyOWM5YWM4M2EifQ"
+          "resource": "repo://libs/partners/openai/langchain_openai/chat_models/base.py#L2102-L2119",
+          "version": "repo-lines-v1:sha256:3e78692a1e3b0ba179962add5d178415cd42ad5fcc7014aeb09f387a97cc53fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNmVmYTZmY2MxYmM0NWZmNGVjODg4OWNiNjE4MTAzMzg1ZmMzZDYzMzA3ZTIyZmE2NTI5ODliMWFkZDEyYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2ZGE1NmY0NTM5MTk3NjQ1ZTcwYWEzNjdhN2RiMzkwNWFkOWFkODVhMjk0YmFkYWIwNzIzMWNjYTc2ZjQwYWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlNmRhODhkOTNlOWVkYTgyNGMyYjE5NTZmNjMwNWYwMmVmNmJmY2QyOGMyOTZjZjY5MDFiYmIxZjQ5Zjg4ZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkYjlmM2E4NmRlMTA4YTAwN2YzNWQxZjVlZWE4ZGM2ZmVmY2EyMzIyZjgyYTZmMGIzNDhhNWFkMGQ1MTljOWMifQ"
         },
         {
-          "resource": "repo://libs/partners/openai/langchain_openai/chat_models/base.py#L3834-L3852",
-          "version": "repo-lines-v1:sha256:9e137efe47045185d8a7cbf2dc14c58daf90a701bf0e33f8b40c9cde2e753871:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NWZkNDZkNzMyOTkxYTk1ZTA0NGJhYmYzM2M3MDc4NWJjMmEzZWVkYzRmYWUzODY5NGZkYWUzYWE3NTc2ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmMjM0N2NmYWEyYzE1NGI2MmUzZjdkM2M0OWFkNTMyODQ5OWZhNTIxNGYyYWY3ZTM1MjQ2ODk3MTcxOTUwMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4N2Q3NTZkNmU4ZGMxMjRjY2UyZWUxZmZjNmRmYzJlZjNlNjBjYzJjOTk1ZDkzMGZlMDQ2NDA5MjkyY2JhMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkZGQ1ZmQ4YzQ2Mjc0YmZjODczZGQ2ZjUzNzRlZjhjNjU5ODllMzQ0OTZkYTUzOGE5ZTA5NzJjZDgxMDYzY2UifQ"
+          "resource": "repo://libs/partners/openai/langchain_openai/chat_models/base.py#L2121-L2164",
+          "version": "repo-lines-v1:sha256:e37a0e486f4b51042140cc9caf0958a6128298818429fbe4b78547508962ff29:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NWZkNDZkNzMyOTkxYTk1ZTA0NGJhYmYzM2M3MDc4NWJjMmEzZWVkYzRmYWUzODY5NGZkYWUzYWE3NTc2ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmMjM0N2NmYWEyYzE1NGI2MmUzZjdkM2M0OWFkNTMyODQ5OWZhNTIxNGYyYWY3ZTM1MjQ2ODk3MTcxOTUwMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwZTlhZTI5MmQwMmQ0ZmRkMGU0YjRiZTUxMDlhMTY2ODdlMDE2MmMxYzRlOTk0N2Y3MDlhYjkxNTNiNTk0ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0YjA4ODA3ZTU5ZDI3MmQyNzBlOTcyMzcyOTkxOGMzM2RiZmY3MDAxYzNlNTQ1MTcxMDUxNzAyOWM5YWM4M2EifQ"
         },
         {
-          "resource": "repo://libs/partners/openai/langchain_openai/chat_models/base.py#L763-L775",
-          "version": "repo-lines-v1:sha256:95575061c663c35ec2b9e9763ca3f2554414fdd59ecdd1c9370bbab3f9bcf66b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhZDFhNGQ1MzRjYzAwMzVlYTA0YjRhZjhmYmFmNjc3MTIyYWRmMDhhMDZhMWI1NzAyMzlhOTg0MTU0MDE1YWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxN2RkNjlhYTRjZmVlNGM0ODQ5MDQ0OGYwNGZkMWFiNTI0Y2E3YzM1N2NhZTYxZDA5ODU3Zjk1NmYyNzM0Y2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyZmU3NDUyYzBhOTgxMTczZDI5YjZlYjg5OWRlZWIzMDgxMTc1OTliN2EyNTg0MjIwYjAyYmVhNzFjMDJlZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiNzJjOTZlY2ZjYmVmYjUzZWYyMWNmMTZhM2U2ZDMxMGNkM2Q5OTYyNWE1ZDBhNjIxYzQzODQwYTAzMWM3MTkifQ"
+          "resource": "repo://libs/partners/openai/langchain_openai/chat_models/base.py#L4849-L4861",
+          "version": "repo-lines-v1:sha256:830b83f80c6199dadceaa70635ce8c57296c396129aac74f447c3e8d7cb14792:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiNjE0OTRjNjI0ZjQxNDQyMmVmOGI1OWJmZjlkOTIzMWIyNGY4OTA3ZjNkZDNkNjg1YjgyM2QxNjRmNjY2N2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMDJlMzg1N2MyMjVjM2RlMjc2OTVlODQxOWMyZjY2ODQ2NjdjMzNmODM3YWQ3OThhMjQ4NzJhMDliY2I0MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2ODI2YzA5ZGY1NWE4NDY2ZTY0MWY0M2M5ZTk1YTQxZjRmNDY3YjEzMDM0ZDI0NDdjN2FhZDBiNGY0ZmNlYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjZDU2Y2RiNTBjY2U1YTQzMGRhMzQyODE1NGUzNjk1MDc1YTFkOGNmYzUwMzI0OWY5MDI3YmQwMDM3YmJmNDYifQ"
         }
       ]
     },
@@ -185,12 +189,12 @@
       "statement": "with_structured_output() supports three methods: (1) 'function_calling' (default, uses tool-calling API, less strict, works with older models including GPT-3.5), (2) 'json_schema' (uses OpenAI's Structured Output API for guaranteed schema conformance, requires models supporting structured output like GPT-4 Turbo+, GPT-4o, gpt-5.x), (3) 'json_mode' (ensures JSON format output, no schema validation guarantee); supports include_raw to return both raw AIMessage and parsed output; strict parameter controls schema validation (True guarantees conformance when supported by method); tools parameter (json_schema only with strict=True and include_raw=True) allows tool invocation alongside structured output.",
       "evidence": [
         {
-          "resource": "repo://libs/partners/openai/langchain_openai/chat_models/base.py#L2722-L2990",
-          "version": "repo-lines-v1:sha256:1a7bb247abf2c5d2c2773bd4f494a977ac64a1e06fe006052ea5edae15fcdcf7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjY5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiOTk3OTkzN2Q3ZGUxOTkyNzZjM2I3YzVkMTJkZWM2ODJhZTBmOTVjNTliZjA2OTlhNGI2OTRhZDg1ZWQxMTVhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzZGE2YWMxMDNhYzM0ZjQ3ZDU4YWY5NjEyZDIxN2EwN2FhOWMwMGY3ZGU4MWY1NTU5NzdkYmU4MDg3ODllM2Y0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZTk3OWE3YzIxZjY0OWE3YWRhZTkyM2I0ZmJmYjQyZDY2N2FkMGU2MGMzOTgyMTU5MWM4MjY2YzFkYzVlNjUxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiMGM4ZTkxMzU4MTFjMTE2NGJlMjAzMmMxNDMzYjc3NDFjMjc3NzQyNjFhMDc3ZWU0ZTcxYjQxMTI2MzgzMjlmIn0"
+          "resource": "repo://libs/partners/openai/langchain_openai/chat_models/base.py#L2745-L3018",
+          "version": "repo-lines-v1:sha256:26e68bfd999a8510c33d06394cef33fa8ff0ab2504057a49ec466efae72e9e3e:eyJzZWxlY3RlZExpbmVDb3VudCI6Mjc0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiOTk3OTkzN2Q3ZGUxOTkyNzZjM2I3YzVkMTJkZWM2ODJhZTBmOTVjNTliZjA2OTlhNGI2OTRhZDg1ZWQxMTVhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiZjc3ZTQ4NzBiM2UyMGQ3YTg4MDk2M2Y5NTc2NmIxYmJkOTc2YWIzNGU0OTE3Y2U4MzgyNGZjMTZjY2FlODBhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZTk3OWE3YzIxZjY0OWE3YWRhZTkyM2I0ZmJmYjQyZDY2N2FkMGU2MGMzOTgyMTU5MWM4MjY2YzFkYzVlNjUxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlYWYzZTViMjlhNzMzZGY1OWNlNGFjYjM0MDdlZDYwZTUzMjllODgyNGU5NDdlZmRmZTI3MWVhMzI2OTlkZDdkIn0"
         },
         {
-          "resource": "repo://libs/partners/openai/langchain_openai/chat_models/base.py#L2753-L2800",
-          "version": "repo-lines-v1:sha256:f75b9994e3eb28dddd50fd0d6678319bd2996c37256c38e573a4ee2fb1a78824:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMTU5ZWQ1OWVlZDNhNjg0MzM2ZjA0NDg5ZGMxY2EyMjk4ZjllNjdkNGI0ZDVkMTNjZWQ0NzNlZGVhMzY4M2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3N2ZhMjk1NTE1ZWJiMGZmMjQ1ZTkyZDhmNmFkMTdlMzczNGI4OGYwMDAwYWQxMWZjNTBjYTNiOTIyMGRlMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhMWMyMzZhOWU2NjA3NmJkOGI1ZTM5MTRkZmFjZGE2NWM5ZjJjNDRhY2E2M2YxNDE1YzhlMjhkNDFjZWYyMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1YmI2OGQwNGUzNjFmYjc5N2Y1M2ZkNzQ1YTAxYmMzZTg5NjY3NThiMGM2NjFjNmIxYzFjMzliNGJkYWY3NjUifQ"
+          "resource": "repo://libs/partners/openai/langchain_openai/chat_models/base.py#L2887-L3003",
+          "version": "repo-lines-v1:sha256:126a537dccb4c44624cec0e9bfb2bf23045df2720faca084a02a5869e08dd3bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyOWFlNTU4NjVjMjY4OGM5OWRhNzQxNzdjNDNkNTUyMjc0NjI4Nzc0YjIzYjdlYTdmYjY0YWZhNWJkYmM5NTE3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyNWFiYTQyODdjZGI5NTYxZDRlMWIyMjQ1MzhlMjUyYWFiNDA3NGQxNDIyOGI3NjQ0OTIwZmVkNTU4OTdjNTQxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwZDllOThhZGVjMWRiMjI0MTBkY2EwNTRjZmNlMDZhYzhhMGMwNjQ4MjMwYzllNWJhOTFhNjBlNzczZmY3NzE1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhNjkxOTNlNmVjMzIwMGIzMDI3OTkwMTk4YThmODUxMTdkYWEyMWU1ZGFmYjRjNjIyMzhhYzc5NmYxNDM2NTNjIn0"
         }
       ]
     },
@@ -219,6 +223,6 @@
   ],
   "verification": {
     "by": "openwiki/0.5.0",
-    "at": "2026-12-07T08:19:44.984Z"
+    "at": "2026-12-11T08:19:22.346Z"
   }
 }
